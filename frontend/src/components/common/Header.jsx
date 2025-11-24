@@ -26,10 +26,12 @@ const Header = () => {
           {/* Logo */}
           <div className="flex items-center">
             <Link to="/" className="flex items-center space-x-2">
-              <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
-                <span className="text-white font-bold text-xl">E</span>
-              </div>
-              <span className="font-bold text-xl text-gray-900">ESPHO</span>
+              <img 
+                src="/espho-logo.jpg" 
+                alt="ESPHO Logo" 
+                className="h-10 w-auto"
+              />
+              <span className="font-bold text-xl text-gray-900 hidden md:inline">ESPHO</span>
             </Link>
           </div>
 
