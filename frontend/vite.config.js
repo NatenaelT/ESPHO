@@ -1,11 +1,17 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+
 export default defineConfig({
   plugins: [react()],
   server: {
     host: '0.0.0.0',
     port: 3000,
     strictPort: true,
+    allowedHosts: [
+      'hemato-cms.preview.emergentagent.com',
+      'localhost',
+      '.emergentagent.com'
+    ],
     hmr: {
       clientPort: 443
     }
@@ -13,7 +19,4 @@ export default defineConfig({
   define: {
     'process.env': process.env
   }
-}
-server: {
-  allowedHosts: true
 })
