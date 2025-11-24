@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Import routers
-from routers import auth, roles, users, content
+from routers import auth, roles, users, content, events, publications
 
 # Create FastAPI app
 app = FastAPI(
