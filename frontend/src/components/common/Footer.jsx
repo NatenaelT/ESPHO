@@ -12,6 +12,11 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* About */}
           <div>
+            <img 
+              src="/espho-logo.jpg" 
+              alt="ESPHO Logo" 
+              className="h-8 w-auto mb-4"
+            />
             <h3 className="text-lg font-semibold mb-4">ESPHO</h3>
             <p className="text-gray-400 text-sm">
               {t('home.hero_subtitle')}
