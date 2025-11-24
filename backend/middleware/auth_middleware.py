@@ -24,7 +24,7 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Security(
     
     return user
 
-async def get_optional_user(credentials: Optional[HTTPAuthorizationCredentials] = Security(security, auto_error=False)):
+async def get_optional_user(credentials: Optional[HTTPAuthorizationCredentials] = Depends(lambda: None)):
     """Get current user if authenticated, otherwise None"""
     if not credentials:
         return None
