@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Import routers
-from routers import auth, roles, users
+from routers import auth, roles, users, content
 
 # Create FastAPI app
 app = FastAPI(
@@ -30,6 +30,7 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(roles.router)
 app.include_router(users.router)
+app.include_router(content.router)
 
 # Health check endpoint
 @app.get("/api/health")
