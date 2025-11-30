@@ -119,6 +119,60 @@ async def get_current_user_info(current_user: dict = Depends(get_current_user)):
     """Get current user information"""
     return current_user
 
+
+@router.post("/forgot-password")
+async def forgot_password(email: str = Body(..., embed=True)):
+    """Send password reset OTP to email"""
+    try:
+        # Generate OTP
+        otp = auth_service.generate_otp()
+        await auth_service.send_otp(email, otp, "password_reset")
+        return {
+            "message": "Password reset OTP sent to your email",
+            "email": email
+        }
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@router.post("/reset-password")
+async def reset_password(
+    email: str = Body(...),
+    otp_code: str = Body(...),
+    new_password: str = Body(...)
+):
+    """Reset password with OTP verification"""
+    try:
+        # Verify OTP
+        is_valid = await auth_service.verify_otp(email, otp_code)
+        if not is_valid:
+            raise HTTPException(status_code=400, detail="Invalid or expired OTP")
+        
+        # Update password
+        from database.supabase_client import get_supabase_admin
+        supabase = get_supabase_admin()
+        
+        # Find user
+        user_result = supabase.table("users").select("*").eq("email", email).execute()
+        if not user_result.data:
+            raise HTTPException(status_code=404, detail="User not found")
+        
+        user = user_result.data[0]
+        
+        # Hash new password
+        hashed_password = auth_service.hash_password(new_password)
+        
+        # Update password
+        supabase.table("users").update({
+            "password_hash": hashed_password
+        }).eq("id", user["id"]).execute()
+        
+        return {"message": "Password reset successful"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
 @router.post("/request-otp")
 async def request_otp(identifier: str = Body(..., embed=True), purpose: str = Body("login", embed=True)):
     """Request OTP for login or password reset"""
