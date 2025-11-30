@@ -58,7 +58,7 @@ const HomePage = () => {
               </div>
               <h3 className="text-xl font-semibold mb-2">Community</h3>
               <p className="text-gray-600">
-                Building a strong network of healthcare professionals dedicated to children's care
+                Building a strong network of healthcare professionals dedicated to children&apos;s care
               </p>
             </div>
             <div className="text-center p-6">
