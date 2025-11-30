@@ -71,13 +71,15 @@ function App() {
             />
             
             {/* Admin Routes - Temporary public access */}
-            <Route path="/admin" element={<DashboardPage />} />
+            <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/roles" element={<RoleManagementPage />} />
-            <Route path="/admin/users" element={<DashboardPage />} />
-            <Route path="/admin/content" element={<DashboardPage />} />
-            <Route path="/admin/events" element={<DashboardPage />} />
-            <Route path="/admin/analytics" element={<DashboardPage />} />
-            <Route path="/admin/settings" element={<DashboardPage />} />
+            <Route path="/admin/settings" element={<SettingsPage />} />
+            <Route path="/admin/users" element={<AdminDashboard />} />
+            <Route path="/admin/content" element={<AdminDashboard />} />
+            <Route path="/admin/events" element={<AdminDashboard />} />
+            <Route path="/admin/publications" element={<AdminDashboard />} />
+            <Route path="/admin/analytics" element={<AdminDashboard />} />
+            <Route path="/admin/announcements" element={<AdminDashboard />} />
           </Routes>
         </main>
         <Footer />
