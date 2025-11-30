@@ -85,10 +85,10 @@ function App() {
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/roles" element={<RoleManagementPage />} />
             <Route path="/admin/settings" element={<SettingsPage />} />
+            <Route path="/admin/events" element={<EventsManagementPage />} />
+            <Route path="/admin/publications" element={<PublicationsManagementPage />} />
             <Route path="/admin/users" element={<AdminDashboard />} />
             <Route path="/admin/content" element={<AdminDashboard />} />
-            <Route path="/admin/events" element={<AdminDashboard />} />
-            <Route path="/admin/publications" element={<AdminDashboard />} />
             <Route path="/admin/analytics" element={<AdminDashboard />} />
             <Route path="/admin/announcements" element={<AdminDashboard />} />
           </Routes>
