@@ -13,8 +13,12 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import AboutPage from './pages/AboutPage';
+import ServicesPage from './pages/ServicesPage';
 import EventsPage from './pages/EventsPage';
 import PublicationsPage from './pages/PublicationsPage';
+import PatientStoriesPage from './pages/PatientStoriesPage';
+import GetInvolvedPage from './pages/GetInvolvedPage';
+import ContactPage from './pages/ContactPage';
 import DashboardPage from './pages/DashboardPage';
 import RoleManagementPage from './pages/admin/RoleManagementPage';
 
