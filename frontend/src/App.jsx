@@ -11,6 +11,10 @@ import Footer from './components/common/Footer';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
+import AboutPage from './pages/AboutPage';
+import EventsPage from './pages/EventsPage';
+import PublicationsPage from './pages/PublicationsPage';
 import DashboardPage from './pages/DashboardPage';
 import RoleManagementPage from './pages/admin/RoleManagementPage';
 
