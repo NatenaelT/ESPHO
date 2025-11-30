@@ -14,6 +14,7 @@ import {
 const DashboardPage = () => {
   const { t } = useTranslation();
   const { user } = useAuthStore();
+  const [stats, setStats] = React.useState({ users: 0, publications: 0, events: 0 });
 
   const menuItems = [
     {
