@@ -43,10 +43,18 @@ const ProtectedRoute = ({ children, requiredPermission = null }) => {
 };
 
 function App() {
+  const { i18n } = useTranslation();
+  const initAuth = useAuthStore((state) => state.initAuth);
+
+  // Initialize auth on app load
+  React.useEffect(() => {
+    initAuth();
+  }, [initAuth]);
+
   return (
     <Router>
-      <div className="flex flex-col min-h-screen">
-        <Toaster position="top-right" />
+      <Toaster position="top-right" />
+      <div className={`app flex flex-col min-h-screen ${i18n.language === 'am' ? 'font-amharic' : ''}`}>
         <Header />
         <main className="flex-grow">
           <Routes>
