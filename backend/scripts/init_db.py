@@ -117,5 +117,74 @@ async def init_database():
     await connect_to_mongo()
     
     # Create permissions
-    print("\n📋 Creating permissions...")
-    permission_map = {}\n    \n    for perm_data in DEFAULT_PERMISSIONS:\n        existing = await Permission.find_one(Permission.name == perm_data[\"name\"])\n        if existing:\n            print(f\"  ⏭️  Permission '{perm_data['name']}' already exists\")\n            permission_map[perm_data[\"name\"]] = existing.id\n        else:\n            perm = Permission(\n                name=perm_data[\"name\"],\n                display_name=perm_data[\"display_name\"],\n                permission_group=perm_data[\"group\"]\n            )\n            await perm.insert()\n            permission_map[perm_data[\"name\"]] = perm.id\n            print(f\"  ✅ Created permission: {perm_data['name']}\")\n    \n    # Create roles\n    print(\"\\n👥 Creating roles...\")\n    for role_data in DEFAULT_ROLES:\n        existing_role = await Role.find_one(Role.name == role_data[\"name\"])\n        if existing_role:\n            print(f\"  ⏭️  Role '{role_data['name']}' already exists\")\n            role_id = existing_role.id\n        else:\n            role = Role(\n                name=role_data[\"name\"],\n                display_name=role_data[\"display_name\"],\n                description=role_data[\"description\"],\n                is_system_role=role_data[\"is_system_role\"]\n            )\n            await role.insert()\n            role_id = role.id\n            print(f\"  ✅ Created role: {role_data['name']}\")\n        \n        # Assign permissions to role\n        print(f\"    🔗 Assigning permissions to {role_data['name']}...\")\n        for perm_name in role_data[\"permissions\"]:\n            if perm_name in permission_map:\n                perm_id = permission_map[perm_name]\n                existing_link = await RolePermission.find_one(\n                    RolePermission.role_id == role_id,\n                    RolePermission.permission_id == perm_id\n                )\n                if not existing_link:\n                    role_perm = RolePermission(\n                        role_id=role_id,\n                        permission_id=perm_id\n                    )\n                    await role_perm.insert()\n    \n    print(\"\\n✅ Database initialization complete!\")\n    print(\"\\n📊 Summary:\")\n    total_perms = await Permission.count()\n    total_roles = await Role.count()\n    print(f\"  - Permissions: {total_perms}\")\n    print(f\"  - Roles: {total_roles}\")\n    print(\"\\n💡 First user to register will automatically become an Admin.\\n\")\n    \n    await close_mongo_connection()\n\nif __name__ == \"__main__\":\n    asyncio.run(init_database())\n"}
+    print("
+📋 Creating permissions...")
+    permission_map = {}
+    
+    for perm_data in DEFAULT_PERMISSIONS:
+        existing = await Permission.find_one(Permission.name == perm_data[\"name\"])
+        if existing:
+            print(f\"  ⏭️  Permission '{perm_data['name']}' already exists\")
+            permission_map[perm_data[\"name\"]] = existing.id
+        else:
+            perm = Permission(
+                name=perm_data[\"name\"],
+                display_name=perm_data[\"display_name\"],
+                permission_group=perm_data[\"group\"]
+            )
+            await perm.insert()
+            permission_map[perm_data[\"name\"]] = perm.id
+            print(f\"  ✅ Created permission: {perm_data['name']}\")
+    
+    # Create roles
+    print(\"\
+👥 Creating roles...\")
+    for role_data in DEFAULT_ROLES:
+        existing_role = await Role.find_one(Role.name == role_data[\"name\"])
+        if existing_role:
+            print(f\"  ⏭️  Role '{role_data['name']}' already exists\")
+            role_id = existing_role.id
+        else:
+            role = Role(
+                name=role_data[\"name\"],
+                display_name=role_data[\"display_name\"],
+                description=role_data[\"description\"],
+                is_system_role=role_data[\"is_system_role\"]
+            )
+            await role.insert()
+            role_id = role.id
+            print(f\"  ✅ Created role: {role_data['name']}\")
+        
+        # Assign permissions to role
+        print(f\"    🔗 Assigning permissions to {role_data['name']}...\")
+        for perm_name in role_data[\"permissions\"]:
+            if perm_name in permission_map:
+                perm_id = permission_map[perm_name]
+                existing_link = await RolePermission.find_one(
+                    RolePermission.role_id == role_id,
+                    RolePermission.permission_id == perm_id
+                )
+                if not existing_link:
+                    role_perm = RolePermission(
+                        role_id=role_id,
+                        permission_id=perm_id
+                    )
+                    await role_perm.insert()
+    
+    print(\"\
+✅ Database initialization complete!\")
+    print(\"\
+📊 Summary:\")
+    total_perms = await Permission.count()
+    total_roles = await Role.count()
+    print(f\"  - Permissions: {total_perms}\")
+    print(f\"  - Roles: {total_roles}\")
+    print(\"\
+💡 First user to register will automatically become an Admin.\
+\")
+    
+    await close_mongo_connection()
+
+if __name__ == \"__main__\":
+    asyncio.run(init_database())
+"}
