@@ -40,7 +40,7 @@ async def health_check():
         "status": "healthy",
         "service": "ESPHO CMS API",
         "version": "1.0.0",
-        "database": "MongoDB"
+        "database": "Supabase"
     }
 
 # Root endpoint
