@@ -52,6 +52,14 @@ const Header = () => {
           <div className="hidden md:flex md:items-center md:space-x-4">
             <LanguageSwitcher />
             
+            {/* Admin Link - Always visible for now */}
+            <Link
+              to="/admin"
+              className="text-red-600 hover:text-red-700 px-3 py-2 text-sm font-medium"
+            >
+              Admin
+            </Link>
+            
             {isAuthenticated ? (
               <>
                 <Link
