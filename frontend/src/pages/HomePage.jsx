@@ -81,7 +81,7 @@ const HomePage = () => {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl font-bold mb-4">Join Our Community</h2>
           <p className="text-xl text-gray-600 mb-8">
-            Become part of Ethiopia's leading pediatric hemato-oncology society
+            Become part of Ethiopia&apos;s leading pediatric hemato-oncology society
           </p>
           {!isAuthenticated && (
             <Link
