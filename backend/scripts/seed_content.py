@@ -99,13 +99,14 @@ def seed_events():
             "content_id": content_id,
             "event_type": "conference" if "Conference" in event_content["title_en"] else "workshop",
             "event_mode": "in-person",
-            "start_date": (datetime.now() + timedelta(days=30)).isoformat(),
-            "end_date": (datetime.now() + timedelta(days=32)).isoformat(),
-            "timezone": "Africa/Addis_Ababa",
-            "location_name": "Addis Ababa Conference Center",
-            "location_address": "Bole, Addis Ababa, Ethiopia",
-            "max_attendees": 200,
-            "status": "upcoming"
+            "event_date": (datetime.now() + timedelta(days=30)).isoformat(),
+            "event_end_date": (datetime.now() + timedelta(days=32)).isoformat(),
+            "location_en": "Addis Ababa Conference Center",
+            "location_am": "አዲስ አበባ የኮንፈረንስ ማእከል",
+            "venue_en": "Bole, Addis Ababa, Ethiopia",
+            "venue_am": "ቦሌ፣ አዲስ አበባ፣ ኢትዮጵያ",
+            "max_participants": 200,
+            "is_free": True
         }
         supabase.table("events").insert(event_details).execute()
         print(f"✅ Created event: {event_content['title_en']}")
