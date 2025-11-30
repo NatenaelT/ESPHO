@@ -67,69 +67,72 @@ const DashboardPage = () => {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gray-50 py-4 sm:py-6 lg:py-8">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-8">
         {/* Welcome Section */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900">
             {t('dashboard.welcome_back')}, {user?.full_name}!
           </h1>
-          <p className="text-gray-600 mt-2">
+          <p className="text-sm sm:text-base text-gray-600 mt-1 sm:mt-2">
             Role: <span className="font-semibold capitalize">{user?.role_name || 'Member'}</span>
           </p>
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className="card">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8">
+          <div className="bg-white rounded-lg shadow p-4 sm:p-6 hover:shadow-md transition-shadow">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Total Users</p>
-                <p className="text-2xl font-bold text-gray-900">---</p>
+                <p className="text-xs sm:text-sm text-gray-600">Total Users</p>
+                <p className="text-xl sm:text-2xl font-bold text-gray-900 mt-1">{stats.users}</p>
+                <p className="text-xs text-gray-500 mt-1">Active members</p>
               </div>
-              <UserGroupIcon className="h-12 w-12 text-blue-500" />
+              <UserGroupIcon className="h-10 w-10 sm:h-12 sm:w-12 text-blue-500" />
             </div>
           </div>
-          <div className="card">
+          <div className="bg-white rounded-lg shadow p-4 sm:p-6 hover:shadow-md transition-shadow">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Publications</p>
-                <p className="text-2xl font-bold text-gray-900">---</p>
+                <p className="text-xs sm:text-sm text-gray-600">Publications</p>
+                <p className="text-xl sm:text-2xl font-bold text-gray-900 mt-1">{stats.publications}</p>
+                <p className="text-xs text-gray-500 mt-1">Research papers</p>
               </div>
-              <DocumentTextIcon className="h-12 w-12 text-green-500" />
+              <DocumentTextIcon className="h-10 w-10 sm:h-12 sm:w-12 text-green-500" />
             </div>
           </div>
-          <div className="card">
+          <div className="bg-white rounded-lg shadow p-4 sm:p-6 hover:shadow-md transition-shadow sm:col-span-2 lg:col-span-1">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Upcoming Events</p>
-                <p className="text-2xl font-bold text-gray-900">---</p>
+                <p className="text-xs sm:text-sm text-gray-600">Upcoming Events</p>
+                <p className="text-xl sm:text-2xl font-bold text-gray-900 mt-1">{stats.events}</p>
+                <p className="text-xs text-gray-500 mt-1">Scheduled</p>
               </div>
-              <CalendarIcon className="h-12 w-12 text-yellow-500" />
+              <CalendarIcon className="h-10 w-10 sm:h-12 sm:w-12 text-yellow-500" />
             </div>
           </div>
         </div>
 
         {/* Quick Actions */}
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">{t('dashboard.overview')}</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="mb-6 sm:mb-8">
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-3 sm:mb-4">{t('dashboard.overview')}</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6">
             {accessibleMenuItems.map((item) => {
               const Icon = item.icon;
               return (
                 <Link
                   key={item.name}
                   to={item.href}
-                  className="card hover:shadow-lg transition-shadow"
+                  className="bg-white rounded-lg shadow p-4 sm:p-5 hover:shadow-lg transition-all hover:scale-105 duration-200"
                   data-testid={`dashboard-${item.name.toLowerCase()}`}
                 >
-                  <div className="flex items-center space-x-4">
-                    <div className={`${item.color} p-3 rounded-lg`}>
-                      <Icon className="h-6 w-6 text-white" />
+                  <div className="flex items-center space-x-3 sm:space-x-4">
+                    <div className={`${item.color} p-2 sm:p-3 rounded-lg flex-shrink-0`}>
+                      <Icon className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
                     </div>
-                    <div>
-                      <h3 className="font-semibold text-gray-900">{item.name}</h3>
-                      <p className="text-sm text-gray-600">Manage {item.name.toLowerCase()}</p>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-semibold text-gray-900 text-sm sm:text-base truncate">{item.name}</h3>
+                      <p className="text-xs sm:text-sm text-gray-600 truncate">Manage {item.name.toLowerCase()}</p>
                     </div>
                   </div>
                 </Link>
@@ -139,10 +142,14 @@ const DashboardPage = () => {
         </div>
 
         {/* Recent Activity */}
-        <div className="mt-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">Recent Activity</h2>
-          <div className="card">
-            <p className="text-gray-600">No recent activity to display</p>
+        <div>
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-3 sm:mb-4">Recent Activity</h2>
+          <div className="bg-white rounded-lg shadow p-4 sm:p-6">
+            <div className="text-center py-6 sm:py-8">
+              <ChartBarIcon className="h-12 w-12 sm:h-16 sm:w-16 text-gray-300 mx-auto mb-3" />
+              <p className="text-sm sm:text-base text-gray-600">No recent activity to display</p>
+              <p className="text-xs sm:text-sm text-gray-500 mt-2">Activity will appear here as you use the system</p>
+            </div>
           </div>
         </div>
       </div>
