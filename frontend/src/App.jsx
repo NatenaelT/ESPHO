@@ -20,7 +20,9 @@ import PatientStoriesPage from './pages/PatientStoriesPage';
 import GetInvolvedPage from './pages/GetInvolvedPage';
 import ContactPage from './pages/ContactPage';
 import DashboardPage from './pages/DashboardPage';
+import AdminDashboard from './pages/admin/AdminDashboard';
 import RoleManagementPage from './pages/admin/RoleManagementPage';
+import SettingsPage from './pages/admin/SettingsPage';
 
 // Protected Route Component
 const ProtectedRoute = ({ children, requiredPermission = null }) => {
