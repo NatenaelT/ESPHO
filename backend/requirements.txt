@@ -11,3 +11,4 @@ email-validator==2.1.0
 pyotp==2.9.0
 qrcode==7.4.2
 Pillow==10.2.0python-slugify==8.0.4
+pymongo==4.5.0
