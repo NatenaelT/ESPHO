@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, Depends
 from typing import List, Dict, Any
-from models.user import User
+from database.supabase_client import get_supabase_admin
 from middleware.auth_middleware import get_current_user
 
 router = APIRouter(prefix="/api/users", tags=["Users"])
@@ -9,33 +9,24 @@ router = APIRouter(prefix="/api/users", tags=["Users"])
 async def get_all_users(
     current_user: dict = Depends(get_current_user)
 ):
-    """Get all users"""
-    users = await User.find_all().to_list()
-    return [{
-        "id": u.id,
-        "email": u.email,
-        "full_name": u.full_name,
-        "is_active": u.is_active,
-        "created_at": u.created_at
-    } for u in users]
+    supabase = get_supabase_admin()
+    result = supabase.table("users").select(
+        "id, email, full_name, is_active, role_id, created_at"
+    ).execute()
+    return result.data or []
 
-@router.get("/{user_id}", response_model=Dict[str, Any])
+@router.get("/{user_id}", response_model=Dict[str, Any]])
 async def get_user(
     user_id: str,
     current_user: dict = Depends(get_current_user)
 ):
-    """Get user by ID"""
     if current_user["id"] != user_id:
         raise HTTPException(status_code=403, detail="Access denied")
     
-    user = await User.find_one(User.id == user_id)
-    if not user:
+    supabase = get_supabase_admin()
+    result = supabase.table("users").select("*").eq("id", user_id).execute()
+    
+    if not result.data:
         raise HTTPException(status_code=404, detail="User not found")
     
-    return {
-        "id": user.id,
-        "email": user.email,
-        "full_name": user.full_name,
-        "is_active": user.is_active,
-        "role_id": user.role_id
-    }
+    return result.data[0]
