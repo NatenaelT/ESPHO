@@ -20,7 +20,6 @@ async def connect_to_mongo():
     mongodb_client = AsyncIOMotorClient(
         mongo_url,
         tlsAllowInvalidCertificates=True,
-        tlsInsecure=True,
         serverSelectionTimeoutMS=10000
     )
     
