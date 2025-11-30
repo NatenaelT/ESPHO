@@ -15,7 +15,7 @@ async def get_all_users(
     ).execute()
     return result.data or []
 
-@router.get("/{user_id}", response_model=Dict[str, Any]])
+@router.get("/{user_id}", response_model=Dict[str, Any])
 async def get_user(
     user_id: str,
     current_user: dict = Depends(get_current_user)
