@@ -43,8 +43,12 @@ function App() {
           <Routes>
             {/* Public Routes */}
             <Route path="/" element={<HomePage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/events" element={<EventsPage />} />
+            <Route path="/publications" element={<PublicationsPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             
             {/* Protected Routes */}
             <Route
@@ -55,14 +59,15 @@ function App() {
                 </ProtectedRoute>
               }
             />
-            <Route
-              path="/admin/roles"
-              element={
-                <ProtectedRoute requiredPermission="manage_roles">
-                  <RoleManagementPage />
-                </ProtectedRoute>
-              }
-            />
+            
+            {/* Admin Routes - Temporary public access */}
+            <Route path="/admin" element={<DashboardPage />} />
+            <Route path="/admin/roles" element={<RoleManagementPage />} />
+            <Route path="/admin/users" element={<DashboardPage />} />
+            <Route path="/admin/content" element={<DashboardPage />} />
+            <Route path="/admin/events" element={<DashboardPage />} />
+            <Route path="/admin/analytics" element={<DashboardPage />} />
+            <Route path="/admin/settings" element={<DashboardPage />} />
           </Routes>
         </main>
         <Footer />
