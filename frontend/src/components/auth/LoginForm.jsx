@@ -177,6 +177,14 @@ const LoginForm = () => {
           </div>
         )}
 
+        {authMethod !== 'mobile' && (
+          <div className="text-right">
+            <Link to="/forgot-password" className="text-sm text-primary hover:underline">
+              Forgot password?
+            </Link>
+          </div>
+        )}
+
         <button
           type="submit"
           disabled={loading}
