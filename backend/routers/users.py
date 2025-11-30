@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, Depends
 from typing import List, Dict, Any
-from database.supabase_client import get_supabase_admin
+from models.user import User
 from middleware.auth_middleware import get_current_user, require_permissions
 
 router = APIRouter(prefix="/api/users", tags=["Users"])
