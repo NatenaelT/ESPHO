@@ -1,157 +1,143 @@
 from typing import List, Dict, Any, Optional
-from database.supabase_client import get_supabase_admin
-from models.role import RoleCreate, RoleUpdate
+from models.role import Role, Permission, RolePermission, RoleCreate, RoleUpdate
+from models.user import User
 
 class RoleService:
-    def __init__(self):
-        self.supabase = get_supabase_admin()
-    
     async def get_all_permissions(self) -> List[Dict[str, Any]]:
         """Get all available permissions grouped by category"""
-        result = self.supabase.table("permissions").select("*").order("permission_group").execute()
-        return result.data or []
+        permissions = await Permission.find_all().sort("+permission_group").to_list()
+        return [{"id": p.id, "name": p.name, "display_name": p.display_name, "group": p.permission_group} for p in permissions]
     
     async def get_all_roles(self) -> List[Dict[str, Any]]:
         """Get all roles with their permissions"""
-        roles_result = self.supabase.table("roles").select("*").execute()
-        roles = roles_result.data or []
+        roles = await Role.find_all().to_list()
+        result = []
         
-        # Get permissions for each role
         for role in roles:
-            perms_result = self.supabase.table("role_permissions").select(
-                "permissions(*)"
-            ).eq("role_id", role["id"]).execute()
+            role_dict = {
+                "id": role.id,
+                "name": role.name,
+                "display_name": role.display_name,
+                "description": role.description,
+                "is_system_role": role.is_system_role,
+                "permissions": []
+            }
             
-            role["permissions"] = [p["permissions"] for p in perms_result.data if p.get("permissions")]
+            # Get permissions
+            role_perms = await RolePermission.find(RolePermission.role_id == role.id).to_list()
+            perm_ids = [rp.permission_id for rp in role_perms]
+            
+            if perm_ids:
+                perms = await Permission.find(Permission.id.in_(perm_ids)).to_list()
+                role_dict["permissions"] = [{"id": p.id, "name": p.name, "display_name": p.display_name} for p in perms]
+            
+            result.append(role_dict)
         
-        return roles
+        return result
     
     async def get_role_by_id(self, role_id: str) -> Optional[Dict[str, Any]]:
         """Get role by ID with permissions"""
-        role_result = self.supabase.table("roles").select("*").eq("id", role_id).execute()
+        role = await Role.find_one(Role.id == role_id)
         
-        if not role_result.data:
+        if not role:
             return None
         
-        role = role_result.data[0]
+        role_dict = {
+            "id": role.id,
+            "name": role.name,
+            "display_name": role.display_name,
+            "description": role.description,
+            "is_system_role": role.is_system_role,
+            "permissions": []
+        }
         
         # Get permissions
-        perms_result = self.supabase.table("role_permissions").select(
-            "permissions(*)"
-        ).eq("role_id", role_id).execute()
+        role_perms = await RolePermission.find(RolePermission.role_id == role_id).to_list()
+        perm_ids = [rp.permission_id for rp in role_perms]
         
-        role["permissions"] = [p["permissions"] for p in perms_result.data if p.get("permissions")]
+        if perm_ids:
+            perms = await Permission.find(Permission.id.in_(perm_ids)).to_list()
+            role_dict["permissions"] = [{"id": p.id, "name": p.name, "display_name": p.display_name} for p in perms]
         
-        return role
+        return role_dict
     
     async def create_role(self, role_data: RoleCreate) -> Dict[str, Any]:
         """Create new role with permissions"""
-        # Create role
-        role_dict = {
-            "name": role_data.name,
-            "display_name": role_data.display_name,
-            "description": role_data.description,
-            "is_system_role": False
-        }
-        
-        result = self.supabase.table("roles").insert(role_dict).execute()
-        
-        if not result.data:
-            raise Exception("Failed to create role")
-        
-        role = result.data[0]
+        role = Role(
+            name=role_data.name,
+            display_name=role_data.display_name,
+            description=role_data.description,
+            is_system_role=False
+        )
+        await role.insert()
         
         # Assign permissions
         if role_data.permission_ids:
-            permission_assignments = [
-                {"role_id": role["id"], "permission_id": perm_id}
-                for perm_id in role_data.permission_ids
-            ]
-            self.supabase.table("role_permissions").insert(permission_assignments).execute()
+            for perm_id in role_data.permission_ids:
+                role_perm = RolePermission(
+                    role_id=role.id,
+                    permission_id=perm_id
+                )
+                await role_perm.insert()
         
-        return await self.get_role_by_id(role["id"])
+        return await self.get_role_by_id(role.id)
     
     async def update_role(self, role_id: str, role_data: RoleUpdate) -> Dict[str, Any]:
         """Update role"""
-        # Check if system role
-        role = await self.get_role_by_id(role_id)
-        if role and role.get("is_system_role"):
-            # Can only update permissions for system roles
-            if role_data.permission_ids is not None:
-                # Delete existing permissions
-                self.supabase.table("role_permissions").delete().eq("role_id", role_id).execute()
-                
-                # Add new permissions
-                if role_data.permission_ids:
-                    permission_assignments = [
-                        {"role_id": role_id, "permission_id": perm_id}
-                        for perm_id in role_data.permission_ids
-                    ]
-                    self.supabase.table("role_permissions").insert(permission_assignments).execute()
-        else:
-            # Update role details
-            update_dict = {}
+        role = await Role.find_one(Role.id == role_id)
+        
+        if not role:
+            raise Exception("Role not found")
+        
+        # Update role details (if not system role)
+        if not role.is_system_role:
             if role_data.display_name:
-                update_dict["display_name"] = role_data.display_name
+                role.display_name = role_data.display_name
             if role_data.description is not None:
-                update_dict["description"] = role_data.description
+                role.description = role_data.description
+            await role.save()
+        
+        # Update permissions
+        if role_data.permission_ids is not None:
+            await RolePermission.find(RolePermission.role_id == role_id).delete()
             
-            if update_dict:
-                self.supabase.table("roles").update(update_dict).eq("id", role_id).execute()
-            
-            # Update permissions
-            if role_data.permission_ids is not None:
-                self.supabase.table("role_permissions").delete().eq("role_id", role_id).execute()
-                
-                if role_data.permission_ids:
-                    permission_assignments = [
-                        {"role_id": role_id, "permission_id": perm_id}
-                        for perm_id in role_data.permission_ids
-                    ]
-                    self.supabase.table("role_permissions").insert(permission_assignments).execute()
+            for perm_id in role_data.permission_ids:
+                role_perm = RolePermission(
+                    role_id=role_id,
+                    permission_id=perm_id
+                )
+                await role_perm.insert()
         
         return await self.get_role_by_id(role_id)
     
     async def delete_role(self, role_id: str) -> bool:
         """Delete role (cannot delete system roles)"""
-        role = await self.get_role_by_id(role_id)
+        role = await Role.find_one(Role.id == role_id)
         
         if not role:
             return False
         
-        if role.get("is_system_role"):
+        if role.is_system_role:
             raise Exception("Cannot delete system roles")
         
-        self.supabase.table("roles").delete().eq("id", role_id).execute()
+        await role.delete()
         return True
     
     async def assign_role_to_user(self, user_id: str, role_id: str, assigned_by: str) -> bool:
         """Assign role to user"""
-        result = self.supabase.table("users").update({
-            "role_id": role_id
-        }).eq("id", user_id).execute()
+        user = await User.find_one(User.id == user_id)
         
-        # Log the action
-        self.supabase.table("audit_logs").insert({
-            "user_id": assigned_by,
-            "action": "assign_role",
-            "resource_type": "user",
-            "resource_id": user_id,
-            "details": {"role_id": role_id}
-        }).execute()
+        if not user:
+            return False
         
-        return bool(result.data)
+        user.role_id = role_id
+        await user.save()
+        
+        return True
     
     async def get_users_by_role(self, role_id: str) -> List[Dict[str, Any]]:
         """Get all users with specific role"""
-        result = self.supabase.table("users").select("*").eq("role_id", role_id).execute()
-        return result.data or []
-    
-    async def get_audit_logs(self, limit: int = 100) -> List[Dict[str, Any]]:
-        """Get audit logs"""
-        result = self.supabase.table("audit_logs").select(
-            "*, users(full_name, email)"
-        ).order("created_at", desc=True).limit(limit).execute()
-        return result.data or []
+        users = await User.find(User.role_id == role_id).to_list()
+        return [{"id": u.id, "email": u.email, "full_name": u.full_name} for u in users]
 
 role_service = RoleService()
