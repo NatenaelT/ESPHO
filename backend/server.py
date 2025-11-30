@@ -1,33 +1,19 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from contextlib import asynccontextmanager
 import os
 from dotenv import load_dotenv
 
 # Load environment variables
 load_dotenv()
 
-# Import database connection
-from database.mongodb import connect_to_mongo, close_mongo_connection
-
 # Import routers
 from routers import auth, roles, users, content, events, publications
-
-# Lifespan context manager for startup/shutdown
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    # Startup: Connect to MongoDB
-    await connect_to_mongo()
-    yield
-    # Shutdown: Close MongoDB connection
-    await close_mongo_connection()
 
 # Create FastAPI app
 app = FastAPI(
     title="ESPHO CMS API",
     description="Ethiopian Society of Pediatric Hemato-Oncologists Content Management System",
-    version="1.0.0",
-    lifespan=lifespan
+    version="1.0.0"
 )
 
 # CORS middleware
