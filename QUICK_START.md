@@ -3,9 +3,9 @@
 ## ✅ Services Running
 
 Your application is now live and accessible at:
-- **Application**: https://hemato-cms.preview.emergentagent.com
-- **Backend API**: https://hemato-cms.preview.emergentagent.com/api
-- **API Docs**: https://hemato-cms.preview.emergentagent.com/api/docs
+- **Application**: https://espho-care.preview.emergentagent.com
+- **Backend API**: https://espho-care.preview.emergentagent.com/api
+- **API Docs**: https://espho-care.preview.emergentagent.com/api/docs
 
 ## 📋 CRITICAL: Database Setup (5 minutes)
 
@@ -40,7 +40,7 @@ Before you can use the application, you MUST set up the database:
 ## 🎯 First Steps After Database Setup
 
 ### **1. Register Your Admin Account**
-1. Visit https://hemato-cms.preview.emergentagent.com
+1. Visit https://espho-care.preview.emergentagent.com
 2. Click **"Register"**
 3. Choose authentication method:
    - **Email**: Enter email + password
@@ -212,7 +212,7 @@ After database setup and first login:
 - **Documentation**: `/app/README.md`
 - **Database Setup**: `/app/DATABASE_SETUP.md`
 - **SQL Schema**: `/app/supabase/schema.sql`
-- **API Documentation**: https://hemato-cms.preview.emergentagent.com/api/docs
+- **API Documentation**: https://espho-care.preview.emergentagent.com/api/docs
 
 ---
 
