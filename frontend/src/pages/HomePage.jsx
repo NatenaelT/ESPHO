@@ -10,41 +10,25 @@ const HomePage = () => {
   return (
     <div>
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-primary to-secondary py-20">
+      <section className="relative bg-gradient-to-r from-blue-600 to-purple-600 text-white py-16 sm:py-20 lg:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center text-white">
-            <h1 className="text-4xl md:text-6xl font-bold mb-6">
-              {t('home.hero_title')}
+          <div className="text-center">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 sm:mb-6">
+              Welcome to ESPHO
             </h1>
-            <p className="text-xl md:text-2xl mb-8">
-              {t('home.hero_subtitle')}
+            <p className="text-lg sm:text-xl md:text-2xl mb-4 sm:mb-6 max-w-4xl mx-auto font-semibold">
+              Every child deserves a future filled with hope, health, and dignity.
             </p>
-            <div className="flex justify-center space-x-4">
-              {isAuthenticated ? (
-                <Link
-                  to="/dashboard"
-                  className="bg-white text-primary px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition"
-                  data-testid="dashboard-link"
-                >
-                  {t('nav.dashboard')}
-                </Link>
-              ) : (
-                <>
-                  <Link
-                    to="/register"
-                    className="bg-white text-primary px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition"
-                    data-testid="get-started-button"
-                  >
-                    {t('home.get_started')}
-                  </Link>
-                  <Link
-                    to="/about"
-                    className="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-primary transition"
-                  >
-                    {t('home.learn_more')}
-                  </Link>
-                </>
-              )}
+            <p className="text-sm sm:text-base md:text-lg mb-6 sm:mb-8 max-w-3xl mx-auto">
+              The Ethiopian Society of Pediatric Hematology & Oncology (ESPHO) brings together health professionals, advocates, parents, partners, and supporters to advance care for children with blood disorders and cancer in Ethiopia.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Link to="/get-involved" className="btn-primary bg-white text-blue-600 hover:bg-gray-100 text-sm sm:text-base px-6 sm:px-8 py-3">
+                Get Involved
+              </Link>
+              <Link to="/about" className="btn-secondary border-2 border-white text-white hover:bg-white hover:text-blue-600 text-sm sm:text-base px-6 sm:px-8 py-3">
+                Learn More
+              </Link>
             </div>
           </div>
         </div>
