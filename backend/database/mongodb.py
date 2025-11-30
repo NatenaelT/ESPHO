@@ -16,13 +16,11 @@ async def connect_to_mongo():
     if not mongo_url:
         raise ValueError("MONGO_URL environment variable is not set")
     
-    import ssl
-    
-    # Create SSL context to bypass strict SSL verification (OpenSSL 3.x compatibility)
+    # Bypass SSL verification for OpenSSL 3.x compatibility
     mongodb_client = AsyncIOMotorClient(
         mongo_url,
-        ssl_cert_reqs=ssl.CERT_NONE,
         tlsAllowInvalidCertificates=True,
+        tlsInsecure=True,
         serverSelectionTimeoutMS=10000
     )
     
