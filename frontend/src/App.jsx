@@ -23,6 +23,8 @@ import DashboardPage from './pages/DashboardPage';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import RoleManagementPage from './pages/admin/RoleManagementPage';
 import SettingsPage from './pages/admin/SettingsPage';
+import EventsManagementPage from './pages/admin/EventsManagementPage';
+import PublicationsManagementPage from './pages/admin/PublicationsManagementPage';
 
 // Protected Route Component
 const ProtectedRoute = ({ children, requiredPermission = null }) => {
