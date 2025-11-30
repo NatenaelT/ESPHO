@@ -11,12 +11,14 @@ const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navigation = [
-    { name: t('nav.home'), href: '/' },
-    { name: t('nav.about'), href: '/about' },
-    { name: t('nav.events'), href: '/events' },
-    { name: t('nav.publications'), href: '/publications' },
-    { name: t('nav.knowledge_hub'), href: '/knowledge-hub' },
-    { name: t('nav.contact'), href: '/contact' },
+    { name: 'Home', href: '/' },
+    { name: 'About', href: '/about' },
+    { name: 'Services', href: '/services' },
+    { name: 'Events', href: '/events' },
+    { name: 'Publications', href: '/publications' },
+    { name: 'Stories', href: '/stories' },
+    { name: 'Get Involved', href: '/get-involved' },
+    { name: 'Contact', href: '/contact' },
   ];
 
   return (
