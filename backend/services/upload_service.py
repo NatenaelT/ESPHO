@@ -1,13 +1,8 @@
 from typing import Dict, Any
-import os
+from database.supabase_client import get_supabase_admin
 
 class UploadService:
-    async def upload_file(self, file_data: bytes, filename: str) -> Dict[str, Any]:
-        """Upload file (simplified stub for now)"""
-        # TODO: Implement actual file upload logic
-        return {
-            "url": f"/uploads/{filename}",
-            "filename": filename
-        }
+    def __init__(self):
+        self.supabase = get_supabase_admin()
 
 upload_service = UploadService()
