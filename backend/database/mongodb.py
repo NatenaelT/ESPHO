@@ -16,7 +16,14 @@ async def connect_to_mongo():
     if not mongo_url:
         raise ValueError("MONGO_URL environment variable is not set")
     
-    mongodb_client = AsyncIOMotorClient(mongo_url)
+    import certifi
+    import ssl
+    
+    mongodb_client = AsyncIOMotorClient(
+        mongo_url,
+        tlsCAFile=certifi.where(),
+        serverSelectionTimeoutMS=5000
+    )
     
     # Import all document models
     from models.user import User, UserSession, OTPCode, PasswordResetToken
