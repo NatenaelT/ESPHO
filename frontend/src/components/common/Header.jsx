@@ -13,11 +13,9 @@ const Header = () => {
   const navigation = [
     { name: 'Home', href: '/' },
     { name: 'About', href: '/about' },
-    { name: 'Services', href: '/services' },
     { name: 'Events', href: '/events' },
     { name: 'Publications', href: '/publications' },
     { name: 'Stories', href: '/stories' },
-    { name: 'Get Involved', href: '/get-involved' },
     { name: 'Contact', href: '/contact' },
   ];
 
