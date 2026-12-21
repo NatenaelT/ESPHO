@@ -54,6 +54,13 @@
                     <x-field name="reason" type="textarea" label="Reason" required rows="3" />
                     <button class="btn-primary w-full">Update status</button>
                 </form>
+                <form method="POST" action="{{ route('admin.members.level', $member) }}" class="card space-y-4 p-6">
+                    @csrf
+                    <h2 class="font-semibold text-slate-900">Change membership level</h2>
+                    <x-select name="membership_category_id" label="Level" :options="\App\Models\MembershipCategory::orderBy('sort_order')->pluck('name', 'id')->all()" :value="$m->membership_category_id" />
+                    <x-field name="level_reason" type="textarea" label="Reason" required rows="2" help="The new level's fee applies from the next renewal." />
+                    <button class="btn-secondary w-full">Change level</button>
+                </form>
                 @endcan
             @endif
         </aside>

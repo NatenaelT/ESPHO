@@ -110,6 +110,7 @@ Route::middleware(['auth', 'verified', 'can:admin.access', 'mfa'])->prefix('admi
         Route::get('/members/export', 'export')->name('members.export')->middleware('can:members.export');
         Route::get('/members/{user}', 'show')->name('members.show');
         Route::post('/members/{user}/status', 'status')->name('members.status')->middleware('can:members.manage');
+        Route::post('/members/{user}/level', 'level')->name('members.level')->middleware('can:members.manage');
     });
 
     Route::middleware('can:members.import')->controller(Admin\ImportController::class)->group(function () {
@@ -183,6 +184,7 @@ Route::middleware(['auth', 'verified', 'can:admin.access', 'mfa'])->prefix('admi
     Route::middleware('can:roles.manage')->group(function () {
         Route::get('/users', [Admin\SystemController::class, 'users'])->name('users.index');
         Route::put('/users/{user}/roles', [Admin\SystemController::class, 'updateRoles'])->name('users.roles');
+        Route::resource('roles', Admin\RoleController::class)->except('show');
     });
     Route::get('/audit', [Admin\SystemController::class, 'audit'])->name('audit')->middleware('can:audit.view');
     Route::get('/health', [Admin\SystemController::class, 'health'])->name('health')->middleware('can:system.health');

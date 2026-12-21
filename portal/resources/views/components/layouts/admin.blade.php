@@ -28,6 +28,7 @@
             ['Messages', 'admin.messages.index', 'admin.messages.*', 'messages.view'],
             ['Templates', 'admin.templates.index', 'admin.templates.*', 'templates.manage'],
             ['Users & roles', 'admin.users.index', 'admin.users.*', 'roles.manage'],
+            ['Roles & permissions', 'admin.roles.index', 'admin.roles.*', 'roles.manage'],
             ['Settings', 'admin.settings', 'admin.settings*', 'settings.manage'],
             ['Audit log', 'admin.audit', 'admin.audit', 'audit.view'],
             ['System health', 'admin.health', 'admin.health', 'system.health'],

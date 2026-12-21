@@ -99,8 +99,22 @@ class SystemController extends Controller
     public function updateRoles(Request $request, User $user)
     {
         $data = $request->validate(['roles' => ['array'], 'roles.*' => ['exists:roles,id'], 'account_state' => ['required', 'in:active,suspended,closed']]);
-        if ($user->id === $request->user()->id && ! in_array(Role::where('slug', 'society_admin')->value('id'), $data['roles'] ?? [])) {
-            return back()->withErrors(['roles' => 'You cannot remove your own administrator role.']);
+        $newRoles = Role::whereIn('id', $data['roles'] ?? [])->get();
+        $superId = Role::where('slug', Role::SUPER_ADMIN)->value('id');
+        $actor = $request->user();
+        if (! $actor->isSuperAdmin() && ($newRoles->contains('id', $superId) !== $user->roles->contains('id', $superId))) {
+            return back()->withErrors(['roles' => 'Only a super administrator can give or remove the super administrator role.']);
+        }
+        if (! $actor->isSuperAdmin() && $user->id === $actor->id) {
+            // Nobody can give themselves access they don't already have.
+            $added = $newRoles->whereNotIn('id', $user->roles->pluck('id'));
+            $beyond = $added->flatMap(fn (Role $r) => $r->effectivePermissions())->diff($actor->permissions());
+            if ($beyond->isNotEmpty()) {
+                return back()->withErrors(['roles' => 'You cannot give yourself new permissions. Ask a super administrator.']);
+            }
+        }
+        if ($user->id === $actor->id && ! $newRoles->contains(fn (Role $r) => $r->grants('roles.manage'))) {
+            return back()->withErrors(['roles' => 'You cannot remove your own access to roles.']);
         }
         $before = $user->roles->pluck('slug')->all();
         $user->roles()->sync(collect($data['roles'] ?? [])->mapWithKeys(fn ($id) => [$id => ['assigned_by' => $request->user()->id, 'created_at' => now()]])->all());

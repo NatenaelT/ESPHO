@@ -27,25 +27,39 @@ class DemoSeeder extends Seeder
 {
     public const PASSWORD = 'DemoPass2026';
 
+    /** Set by `society:demo install --confirm-production` to allow a labelled demo on a live site. */
+    public static bool $allowProduction = false;
+
+    /** Password for every demo account. The demo command sets a random one. */
+    public static ?string $password = null;
+
+    /** When set, demo staff accounts get this shared TOTP secret so one authenticator entry works for all. */
+    public static ?string $staffMfaSecret = null;
+
+    public const STAFF = [
+        ['admin@example.test', 'Demo Society Administrator', ['society_admin']],
+        ['officer@example.test', 'Demo Membership Officer', ['membership_officer']],
+        ['finance@example.test', 'Demo Finance Officer', ['finance_officer']],
+        ['approver@example.test', 'Demo Finance Approver', ['finance_approver']],
+        ['editor@example.test', 'Demo Content Editor', ['content_editor']],
+        ['publisher@example.test', 'Demo Publisher', ['publisher']],
+        ['sysadmin@example.test', 'Demo System Administrator', ['system_admin']],
+    ];
+
     public function run(): void
     {
-        if (App::isProduction()) {
-            throw new RuntimeException('DemoSeeder must not run in production.');
+        if (App::isProduction() && ! self::$allowProduction) {
+            throw new RuntimeException('DemoSeeder must not run in production. Use: php artisan society:demo install');
         }
+        $password = self::$password ?? self::PASSWORD;
         $this->call(DatabaseSeeder::class);
 
-        $staff = [
-            ['admin@example.test', 'Demo Administrator', ['society_admin']],
-            ['officer@example.test', 'Demo Membership Officer', ['membership_officer']],
-            ['finance@example.test', 'Demo Finance Officer', ['finance_officer']],
-            ['approver@example.test', 'Demo Finance Approver', ['finance_approver']],
-            ['editor@example.test', 'Demo Content Editor', ['content_editor']],
-            ['publisher@example.test', 'Demo Publisher', ['publisher']],
-            ['sysadmin@example.test', 'Demo System Administrator', ['system_admin']],
-        ];
-        foreach ($staff as [$email, $name, $roles]) {
-            $u = User::firstOrCreate(['email' => $email], ['name' => $name, 'password' => self::PASSWORD, 'terms_accepted_at' => now(), 'privacy_accepted_at' => now()]);
-            $u->forceFill(['email_verified_at' => now()])->save();
+        foreach (self::STAFF as [$email, $name, $roles]) {
+            $u = User::firstOrCreate(['email' => $email], ['name' => $name, 'password' => $password, 'terms_accepted_at' => now(), 'privacy_accepted_at' => now()]);
+            $u->forceFill(['email_verified_at' => now(), 'password' => $password, 'account_state' => 'active'])->save();
+            if (self::$staffMfaSecret) {
+                $u->forceFill(['mfa_secret' => self::$staffMfaSecret, 'mfa_enabled_at' => now(), 'mfa_recovery_codes' => []])->save();
+            }
             $u->roles()->syncWithoutDetaching(Role::whereIn('slug', $roles)->pluck('id')->mapWithKeys(fn ($id) => [$id => ['created_at' => now()]])->all());
         }
 
@@ -145,12 +159,14 @@ class DemoSeeder extends Seeder
         $categories = MembershipCategory::whereIn('slug', ['full', 'associate', 'trainee'])->get();
         foreach (range(1, 18) as $n) {
             $email = "member{$n}@example.test";
-            if (User::where('email', $email)->exists()) {
+            if ($existing = User::where('email', $email)->first()) {
+                $existing->forceFill(['password' => $password, 'account_state' => 'active'])->save();
+
                 continue;
             }
             $first = $faker->firstName();
             $last = $faker->lastName();
-            $u = User::create(['name' => "$first $last", 'email' => $email, 'password' => self::PASSWORD, 'terms_accepted_at' => now(), 'privacy_accepted_at' => now()]);
+            $u = User::create(['name' => "$first $last", 'email' => $email, 'password' => $password, 'terms_accepted_at' => now(), 'privacy_accepted_at' => now()]);
             $u->forceFill(['email_verified_at' => now()])->save();
             MemberProfile::forceCreate([
                 'user_id' => $u->id, 'title' => 'Dr.', 'first_name' => $first, 'last_name' => $last, 'phone' => '+2519'.str_pad((string) $n, 8, '0', STR_PAD_LEFT),
