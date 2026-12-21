@@ -1,9 +1,9 @@
--e 
-# Environment files
-*.env
-*.env.*
--e 
-# Environment files
+# Environment files (never commit real secrets)
 *.env
 *.env.*
 !.env.example
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
