@@ -1,0 +1,98 @@
+<?php
+
+/*
+| Society identity, policy and access configuration.
+| Branding and contact details MUST be supplied by the society's authorised
+| leadership; the defaults below are a working title only.
+*/
+
+return [
+    'name' => env('SOCIETY_NAME', 'Ethiopian Society of Pediatric Hematology and Oncology'),
+    'short_name' => env('SOCIETY_SHORT_NAME', 'ESPHO'),
+    'tagline' => env('SOCIETY_TAGLINE', 'Advancing care for children with blood disorders and cancer in Ethiopia'),
+    'logo' => env('SOCIETY_LOGO', '/images/logo.jpg'),
+    'contact' => [
+        'email' => env('SOCIETY_EMAIL'),
+        'phone' => env('SOCIETY_PHONE'),
+        'address' => env('SOCIETY_ADDRESS'),
+    ],
+    'timezone' => 'Africa/Addis_Ababa',
+    'currency' => 'ETB',
+    'locales' => ['en' => 'English', 'am' => 'አማርኛ'],
+
+    'numbering' => [
+        'member_prefix' => env('MEMBER_NO_PREFIX', 'ESPHO'),
+        'invoice_prefix' => env('INVOICE_PREFIX', 'INV'),
+        'receipt_prefix' => env('RECEIPT_PREFIX', 'RCT'),
+    ],
+
+    'membership' => [
+        // Days before expiry on which renewal reminders are sent.
+        'reminder_days' => array_map('intval', explode(',', env('RENEWAL_REMINDER_DAYS', '30,7,1'))),
+        'invoice_due_days' => (int) env('INVOICE_DUE_DAYS', 30),
+        // Days before expiry from which a member may renew early.
+        'renewal_window_days' => (int) env('RENEWAL_WINDOW_DAYS', 60),
+    ],
+
+    'uploads' => [
+        'max_kb' => (int) env('UPLOAD_MAX_KB', 5120),
+        'document_mimes' => ['pdf', 'jpg', 'jpeg', 'png'],
+        'resource_mimes' => ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'jpg', 'jpeg', 'png', 'zip'],
+        // Optional virus scanner command, e.g. "clamdscan --no-summary". Empty = mark 'skipped'.
+        'scan_command' => env('UPLOAD_SCAN_COMMAND'),
+    ],
+
+    'document_types' => [
+        'license' => 'Professional license',
+        'degree' => 'Degree / specialty certificate',
+        'id' => 'Identification document',
+        'student_letter' => 'Training or student letter',
+        'other' => 'Other supporting document',
+    ],
+
+    'regions' => [
+        'Addis Ababa', 'Afar', 'Amhara', 'Benishangul-Gumuz', 'Central Ethiopia', 'Dire Dawa', 'Gambela',
+        'Harari', 'Oromia', 'Sidama', 'Somali', 'South Ethiopia', 'South West Ethiopia', 'Tigray', 'Outside Ethiopia',
+    ],
+
+    /*
+    | Role slugs => human names. 'member' is implicit (any account).
+    */
+    'roles' => [
+        'membership_officer' => 'Membership officer',
+        'finance_officer' => 'Finance officer',
+        'finance_approver' => 'Finance approver',
+        'content_editor' => 'Content editor',
+        'publisher' => 'Publisher',
+        'society_admin' => 'Society administrator',
+        'system_admin' => 'System administrator',
+    ],
+
+    /*
+    | Ability => roles allowed. Checked by Gate on every protected action.
+    | System administrators deliberately have no member-record or finance access.
+    */
+    'abilities' => [
+        'admin.access' => ['membership_officer', 'finance_officer', 'finance_approver', 'content_editor', 'publisher', 'society_admin', 'system_admin'],
+        'members.view' => ['membership_officer', 'society_admin'],
+        'members.manage' => ['membership_officer', 'society_admin'],
+        'members.import' => ['membership_officer', 'society_admin'],
+        'members.export' => ['membership_officer', 'society_admin'],
+        'applications.review' => ['membership_officer'],
+        'documents.view' => ['membership_officer'],
+        'categories.manage' => ['membership_officer', 'society_admin'],
+        'fees.manage' => ['society_admin'],
+        'finance.view' => ['finance_officer', 'finance_approver', 'society_admin'],
+        'finance.operate' => ['finance_officer'],
+        'finance.approve' => ['finance_approver'],
+        'finance.export' => ['finance_officer', 'finance_approver', 'society_admin'],
+        'content.edit' => ['content_editor', 'publisher'],
+        'content.publish' => ['publisher'],
+        'messages.view' => ['society_admin', 'membership_officer'],
+        'templates.manage' => ['society_admin'],
+        'settings.manage' => ['society_admin'],
+        'roles.manage' => ['society_admin'],
+        'audit.view' => ['society_admin'],
+        'system.health' => ['system_admin', 'society_admin'],
+    ],
+];

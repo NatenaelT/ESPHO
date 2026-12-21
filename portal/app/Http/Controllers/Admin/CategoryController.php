@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\MembershipCategory;
+use App\Services\AuditLogger;
+use App\Support\Money;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+
+class CategoryController extends Controller
+{
+    private function rules(?MembershipCategory $c = null): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:120'],
+            'slug' => ['required', 'alpha_dash', 'max:50', Rule::unique('membership_categories', 'slug')->ignore($c?->id)],
+            'description' => ['nullable', 'string', 'max:2000'],
+            'eligibility' => ['nullable', 'string', 'max:3000'],
+            'benefits' => ['nullable', 'string', 'max:3000'],
+            'requires_documents' => ['boolean'],
+            'is_active' => ['boolean'],
+            'sort_order' => ['integer', 'min:0', 'max:999'],
+        ];
+    }
+
+    public function index()
+    {
+        return view('admin.categories.index', ['categories' => MembershipCategory::withCount('feeVersions')->orderBy('sort_order')->get()->each(fn ($c) => $c->current_fee = $c->effectiveFee())]);
+    }
+
+    public function store(Request $request)
+    {
+        $request->merge(['requires_documents' => $request->boolean('requires_documents'), 'is_active' => $request->boolean('is_active'), 'sort_order' => (int) $request->input('sort_order', 0)]);
+        $c = MembershipCategory::create($request->validate($this->rules()));
+        AuditLogger::record('category.created', $c, $c->toArray());
+
+        return redirect()->route('admin.categories.edit', $c)->with('success', 'Category created. Add a fee version before members can be invoiced.');
+    }
+
+    public function edit(MembershipCategory $category)
+    {
+        return view('admin.categories.edit', ['category' => $category, 'fees' => $category->feeVersions()->orderByDesc('effective_from')->get(), 'current' => $category->effectiveFee()]);
+    }
+
+    public function update(Request $request, MembershipCategory $category)
+    {
+        $request->merge(['requires_documents' => $request->boolean('requires_documents'), 'is_active' => $request->boolean('is_active'), 'sort_order' => (int) $request->input('sort_order', 0)]);
+        $category->fill($request->validate($this->rules($category)));
+        $diff = AuditLogger::diff($category);
+        $category->save();
+        AuditLogger::record('category.updated', $category, $diff);
+
+        return back()->with('success', 'Category updated.');
+    }
+
+    /** Fee versions are append-only; a new version closes the previous open-ended one. */
+    public function storeFee(Request $request, MembershipCategory $category)
+    {
+        $data = $request->validate([
+            'amount' => ['required', 'regex:/^\d{1,9}(\.\d{1,2})?$/'],
+            'effective_from' => ['required', 'date', 'after_or_equal:today'],
+            'billing_period' => ['required', 'in:rolling,calendar'],
+            'period_months' => ['required_if:billing_period,rolling', 'integer', 'min:1', 'max:60'],
+            'grace_days' => ['required', 'integer', 'min:0', 'max:365'],
+            'late_renewal_policy' => ['required', 'in:from_payment,from_prior_expiry'],
+            'notes' => ['nullable', 'string', 'max:250'],
+        ]);
+        $from = Carbon::parse($data['effective_from']);
+        if ($category->feeVersions()->whereDate('effective_from', '>=', $from->toDateString())->exists()) {
+            return back()->withErrors(['effective_from' => 'A fee version already starts on or after this date.']);
+        }
+
+        DB::transaction(function () use ($category, $data, $from, $request) {
+            $category->feeVersions()->whereNull('effective_to')->update(['effective_to' => $from->copy()->subDay()->toDateString()]);
+            $fee = $category->feeVersions()->create([
+                'amount_minor' => Money::toMinor($data['amount']),
+                'currency' => 'ETB',
+                'effective_from' => $from->toDateString(),
+                'billing_period' => $data['billing_period'],
+                'period_months' => (int) ($data['period_months'] ?? 12),
+                'grace_days' => $data['grace_days'],
+                'late_renewal_policy' => $data['late_renewal_policy'],
+                'notes' => $data['notes'] ?? null,
+                'created_by' => $request->user()->id,
+            ]);
+            AuditLogger::record('fee_version.created', $fee, $fee->snapshot());
+        });
+
+        return back()->with('success', 'Fee version scheduled.');
+    }
+}

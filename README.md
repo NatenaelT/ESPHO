@@ -1,3 +1,5 @@
+> **New portal:** the production application built to the *Society Web Application Technical Specification v1.0* lives in [`portal/`](portal/README.md) (Laravel 13, MySQL, Chapa, YegaraHost). The FastAPI/React code below is the earlier prototype and is kept for reference.
+
 # ESPHO CMS - Ethiopian Society of Pediatric Hemato-Oncologists
 
 A comprehensive, multilingual Content Management System with advanced Role-Based Access Control (RBAC) for the Ethiopian Society of Pediatric Hemato-Oncologists.
