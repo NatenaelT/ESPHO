@@ -189,4 +189,16 @@ class SiteRefreshTest extends TestCase
         $this->actingAsStaff($this->staff('publisher'))->get(route('admin.gallery.index'))->assertOk()->assertSee('Import from Facebook');
         $this->actingAsStaff($this->staff('finance_officer'))->get(route('admin.contributions.index'))->assertForbidden();
     }
+
+    public function test_two_factor_can_be_switched_off_and_password_fields_can_be_revealed(): void
+    {
+        config(['society.mfa_required' => false]);
+        $staff = $this->staff('society_admin');
+        $staff->forceFill(['password' => 'Correct-horse-9'])->save();
+        $this->post(route('login'), ['email' => $staff->email, 'password' => 'Correct-horse-9'])->assertRedirect(route('member.dashboard'));
+        $this->get(route('admin.dashboard'))->assertOk();
+
+        auth()->logout();
+        $this->get(route('login'))->assertOk()->assertSee('Show password');
+    }
 }

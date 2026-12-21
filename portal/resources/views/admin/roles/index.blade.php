@@ -1,6 +1,6 @@
 <x-layouts.admin title="Roles & permissions">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p class="max-w-2xl text-sm text-slate-600">A role is a named set of permissions. Give people roles on <a href="{{ route('admin.users.index') }}" class="link">Users &amp; roles</a>. Every staff role requires two-factor sign-in.</p>
+        <p class="max-w-2xl text-sm text-slate-600">A role is a named set of permissions. Give people roles on <a href="{{ route('admin.users.index') }}" class="link">Users &amp; roles</a>.{{ config('society.mfa_required') ? ' Every staff role requires two-factor sign-in.' : '' }}</p>
         <a href="{{ route('admin.roles.create') }}" class="btn-primary">New role</a>
     </div>
     @error('role')<p class="mb-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-800">{{ $message }}</p>@enderror

@@ -30,6 +30,12 @@
     body { @apply bg-slate-50 text-slate-800 antialiased; }
     :focus-visible { @apply outline-2 outline-offset-2 outline-brand-600; }
     [x-cloak] { display: none !important; }
+    /* Grid and flex children may shrink below their content, so wide tables scroll inside their card instead of stretching the page. */
+    .grid > *, .flex > .min-w-0 { min-width: 0; }
+    img, svg, video { max-width: 100%; }
+    /* Keep screen-reader-only labels inside scrolling tables from widening the page. */
+    .overflow-x-auto, .overflow-auto { position: relative; }
+    pre, code { overflow-wrap: anywhere; }
 }
 
 @layer components {

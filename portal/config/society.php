@@ -17,6 +17,9 @@ return [
         'address' => env('SOCIETY_ADDRESS'),
     ],
     'timezone' => 'Africa/Addis_Ababa',
+
+    // Require two-factor sign-in for staff roles. Off for now at the society's request; set MFA_REQUIRED=true to enforce.
+    'mfa_required' => (bool) env('MFA_REQUIRED', false),
     'currency' => 'ETB',
     'locales' => ['en' => 'English', 'am' => 'አማርኛ'],
 

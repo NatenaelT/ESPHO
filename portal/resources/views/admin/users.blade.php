@@ -4,7 +4,7 @@
         <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="staff" value="1" @checked(request('staff'))> Staff only</label>
         <button class="btn-primary">Filter</button>
     </form>
-    <p class="mb-4 text-sm text-slate-600">All staff roles require two-factor authentication. Grant only the roles needed (finance approver should be held by someone other than the finance officer).</p>
+    <p class="mb-4 text-sm text-slate-600">{{ config('society.mfa_required') ? 'All staff roles require two-factor authentication. ' : '' }}Grant only the roles needed (finance approver should be held by someone other than the finance officer).</p>
     <div class="space-y-3">
         @foreach ($users as $u)
             <form method="POST" action="{{ route('admin.users.roles', $u) }}" class="card grid gap-4 p-4 lg:grid-cols-[260px_1fr_160px_auto] lg:items-center">

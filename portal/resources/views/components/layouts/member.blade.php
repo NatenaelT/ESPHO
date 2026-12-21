@@ -28,7 +28,7 @@
                                 </a>
                             </li>
                         @endforeach
-                        <li class="flex-none"><a href="{{ route('mfa.setup') }}" class="flex items-center gap-2.5 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-white"><x-icon name="key-round" class="h-4 w-4 text-slate-500" />Security</a></li>
+                        @if (config('society.mfa_required') || auth()->user()->hasMfa())<li class="flex-none"><a href="{{ route('mfa.setup') }}" class="flex items-center gap-2.5 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-white"><x-icon name="key-round" class="h-4 w-4 text-slate-500" />Security</a></li>@endif
                         <li class="flex-none">
                             <form method="POST" action="{{ route('logout') }}">@csrf<button class="flex w-full items-center gap-2.5 whitespace-nowrap rounded-xl px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:bg-white"><x-icon name="log-out" class="h-4 w-4 text-slate-500" />Sign out</button></form>
                         </li>

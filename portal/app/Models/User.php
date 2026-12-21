@@ -143,7 +143,8 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function requiresMfa(): bool
     {
-        return $this->roles->contains(fn ($r) => $r->requires_mfa);
+        // Two-factor sign-in can be switched off site-wide (MFA_REQUIRED=false in .env).
+        return (bool) config('society.mfa_required') && $this->roles->contains(fn ($r) => $r->requires_mfa);
     }
 
     public function hasMfa(): bool

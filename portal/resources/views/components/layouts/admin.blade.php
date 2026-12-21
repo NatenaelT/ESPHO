@@ -71,11 +71,11 @@
         </aside>
         <div class="flex min-w-0 flex-1 flex-col">
             <header class="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 sm:px-6 no-print">
-                <button type="button" class="btn-secondary btn-sm lg:hidden" @click="nav = true" data-no-loading><span class="sr-only">Open navigation</span>
+                <button type="button" class="btn-secondary btn-sm flex-none lg:hidden" @click="nav = true" data-no-loading><span class="sr-only">Open navigation</span>
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-                <p class="truncate text-sm text-slate-500">Signed in as <span class="font-medium text-slate-800">{{ auth()->user()->name }}</span>
+                <p class="min-w-0 flex-1 truncate text-sm text-slate-500"><span class="hidden sm:inline">Signed in as </span><span class="font-medium text-slate-800">{{ auth()->user()->name }}</span>
                     <span class="hidden sm:inline">· {{ auth()->user()->roles->pluck('name')->join(', ') }}</span></p>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-none items-center gap-2">
                     <a href="{{ route('home') }}" class="btn-ghost btn-sm"><x-icon name="globe" class="h-4 w-4" /><span class="hidden sm:inline">View site</span></a>
                     <form method="POST" action="{{ route('logout') }}">@csrf<button class="btn-secondary btn-sm"><x-icon name="log-out" class="h-4 w-4" /><span class="hidden sm:inline">Sign out</span></button></form>
                 </div>
