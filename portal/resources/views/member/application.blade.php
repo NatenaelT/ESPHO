@@ -73,11 +73,11 @@
                         @endforeach
                     </ul>
                 @endif
-                <form method="POST" action="{{ route('member.application.documents.store') }}" enctype="multipart/form-data" class="mt-4 grid gap-4 sm:grid-cols-[220px_1fr_auto] sm:items-end">
+                <form method="POST" action="{{ route('member.application.documents.store') }}" enctype="multipart/form-data" class="mt-4 grid gap-4">
                     @csrf
                     <x-select name="document_type" label="Document type" :options="config('society.document_types')" required />
-                    <x-field name="file" type="file" label="File" accept=".pdf,.jpg,.jpeg,.png" required />
-                    <button class="btn-secondary">Upload</button>
+                    <x-dropzone name="files[]" label="Files" accept=".pdf,.jpg,.jpeg,.png" multiple :max-mb="round(config('society.uploads.max_kb') / 1024)" help="PDF, JPG or PNG. You can select several files of the same type at once, or photograph a document with your phone" required />
+                    <div><button class="btn-secondary">Upload</button></div>
                 </form>
                 <form method="POST" action="{{ route('member.application.submit') }}" class="mt-6 border-t border-slate-100 pt-6">
                     @csrf

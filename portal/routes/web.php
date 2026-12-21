@@ -186,6 +186,7 @@ Route::middleware(['auth', 'verified', 'can:admin.access', 'mfa'])->prefix('admi
         Route::put('/users/{user}/roles', [Admin\SystemController::class, 'updateRoles'])->name('users.roles');
         Route::resource('roles', Admin\RoleController::class)->except('show');
     });
+    Route::get('/analytics', Admin\AnalyticsController::class)->name('analytics')->middleware('can:analytics.view');
     Route::get('/audit', [Admin\SystemController::class, 'audit'])->name('audit')->middleware('can:audit.view');
     Route::get('/health', [Admin\SystemController::class, 'health'])->name('health')->middleware('can:system.health');
 });

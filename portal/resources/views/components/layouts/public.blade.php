@@ -1,4 +1,4 @@
-@props(['title' => null, 'description' => null, 'noindex' => false])
+@props(['title' => null, 'description' => null, 'noindex' => false, 'image' => null, 'ogType' => 'website'])
 @php
     $nav = [
         ['About', route('about'), request()->routeIs('about') || request()->is('p/*')],
@@ -10,7 +10,7 @@
         ['Contact', route('contact'), request()->routeIs('contact')],
     ];
 @endphp
-<x-layouts.base :title="$title" :description="$description" :noindex="$noindex">
+<x-layouts.base :title="$title" :description="$description" :noindex="$noindex" :image="$image" :og-type="$ogType" :analytics="true">
     <header x-data="{ open: false }" class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur no-print">
         <div class="container-page flex h-16 items-center justify-between gap-4 lg:h-20">
             <a href="{{ route('home') }}" class="flex items-center gap-3" aria-label="{{ config('society.name') }} home">
@@ -63,6 +63,7 @@
                     <p class="font-bold text-white">{{ config('society.name') }}</p>
                 </div>
                 <p class="mt-4 max-w-md text-sm text-brand-200">{{ config('society.tagline') }}</p>
+                <x-social-links class="mt-5 text-brand-100" />
             </div>
             <div>
                 <h2 class="text-sm font-semibold text-white">Explore</h2>

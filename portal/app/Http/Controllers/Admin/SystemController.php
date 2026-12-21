@@ -26,6 +26,14 @@ class SystemController extends Controller
         'finance.receipt_footer' => ['label' => 'Receipt footer (fiscal/receipt policy text)', 'type' => 'textarea'],
         'membership.certificate_signatory' => ['label' => 'Certificate signatory name and title', 'type' => 'text'],
         'privacy.retention_notice' => ['label' => 'Retention notice summary shown on the privacy page', 'type' => 'textarea'],
+        'social.facebook' => ['label' => 'Facebook page link', 'type' => 'text'],
+        'social.telegram' => ['label' => 'Telegram channel link (https://t.me/...)', 'type' => 'text'],
+        'social.linkedin' => ['label' => 'LinkedIn page link', 'type' => 'text'],
+        'social.x' => ['label' => 'X (Twitter) link', 'type' => 'text'],
+        'social.youtube' => ['label' => 'YouTube channel link', 'type' => 'text'],
+        'social.instagram' => ['label' => 'Instagram link', 'type' => 'text'],
+        'social.tiktok' => ['label' => 'TikTok link', 'type' => 'text'],
+        'analytics.ga4_id' => ['label' => 'Google Analytics 4 measurement ID (optional, e.g. G-XXXXXXX). Built-in analytics work without it.', 'type' => 'text'],
     ];
 
     public function messages(Request $request)

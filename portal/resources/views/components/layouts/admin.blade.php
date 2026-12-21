@@ -1,7 +1,7 @@
 @props(['title' => null])
 @php
     $groups = [
-        'Overview' => [['Dashboard', 'admin.dashboard', 'admin.dashboard', 'admin.access']],
+        'Overview' => [['Dashboard', 'admin.dashboard', 'admin.dashboard', 'admin.access'], ['Site analytics', 'admin.analytics', 'admin.analytics', 'analytics.view']],
         'Membership' => [
             ['Applications', 'admin.applications.index', 'admin.applications.*', 'applications.review'],
             ['Members', 'admin.members.index', 'admin.members.*', 'members.view'],

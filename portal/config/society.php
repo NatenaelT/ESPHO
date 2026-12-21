@@ -77,6 +77,7 @@ return [
     'permissions' => [
         'General' => [
             'admin.access' => 'Open the staff admin area',
+            'analytics.view' => 'View site analytics (visits, top pages, social media traffic)',
         ],
         'Members' => [
             'members.view' => 'View member records',
@@ -135,5 +136,6 @@ return [
         'roles.manage' => ['society_admin'],
         'audit.view' => ['society_admin'],
         'system.health' => ['system_admin', 'society_admin'],
+        'analytics.view' => ['society_admin', 'publisher', 'content_editor'],
     ],
 ];

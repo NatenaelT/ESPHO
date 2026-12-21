@@ -39,7 +39,7 @@
                         <x-field name="bank_reference" label="Bank transaction reference" required />
                         <x-field name="amount" label="Amount paid (ETB)" :value="\App\Support\Money::toMajorString($invoice->total_minor)" inputmode="decimal" required />
                         <x-field name="paid_on" type="date" label="Date paid" required :max="now(config('society.timezone'))->toDateString()" />
-                        <x-field name="proof" type="file" label="Proof of payment" accept=".pdf,.jpg,.jpeg,.png" required />
+                        <x-dropzone name="proof" label="Proof of payment" accept=".pdf,.jpg,.jpeg,.png" help="Bank slip or screenshot: PDF, JPG or PNG" required />
                         <div class="sm:col-span-2"><button class="btn-secondary">Submit transfer for verification</button></div>
                     </form>
                 @else

@@ -35,4 +35,15 @@ return [
         ],
     ],
 
+    // Automatic sharing of newly published public news and events. Leave blank to switch off.
+    'telegram' => [
+        'bot_token' => env('TELEGRAM_BOT_TOKEN'),
+        'channel' => env('TELEGRAM_CHANNEL'), // e.g. @espho_ethiopia or -100123456789
+    ],
+    'facebook' => [
+        'page_id' => env('FACEBOOK_PAGE_ID'),
+        'page_token' => env('FACEBOOK_PAGE_TOKEN'),
+        'graph_version' => env('FACEBOOK_GRAPH_VERSION', 'v21.0'),
+    ],
+
 ];

@@ -90,9 +90,9 @@ class ContentController extends Controller
         return $base + match ($type) {
             'pages' => ['section' => ['required', Rule::in(array_keys(Page::SECTIONS))], 'excerpt' => ['nullable', 'string', 'max:500'], 'show_in_nav' => ['boolean'], 'nav_order' => ['integer', 'min:0', 'max:999'],
                 'sections' => ['nullable', 'array', 'max:12'], 'sections.*.heading' => ['nullable', 'string', 'max:190'], 'sections.*.body' => ['nullable', 'string', 'max:20000']],
-            'posts' => ['type' => ['required', Rule::in(array_keys(Post::TYPES))], 'excerpt' => ['nullable', 'string', 'max:500'], 'cover_media_id' => ['nullable', 'exists:media,id']],
+            'posts' => ['type' => ['required', Rule::in(array_keys(Post::TYPES))], 'excerpt' => ['nullable', 'string', 'max:500'], 'cover_media_id' => ['nullable', 'exists:media,id'], 'cover_upload' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:15360']],
             'events' => ['type' => ['required', Rule::in(array_keys(Event::TYPES))], 'summary' => ['nullable', 'string', 'max:500'], 'starts_at' => ['required', 'date'], 'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
-                'location' => ['nullable', 'string', 'max:190'], 'is_online' => ['boolean'], 'registration_url' => ['nullable', 'url:https,http', 'max:500'], 'cover_media_id' => ['nullable', 'exists:media,id']],
+                'location' => ['nullable', 'string', 'max:190'], 'is_online' => ['boolean'], 'registration_url' => ['nullable', 'url:https,http', 'max:500'], 'cover_media_id' => ['nullable', 'exists:media,id'], 'cover_upload' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:15360']],
             'resources' => ['type' => ['required', Rule::in(array_keys(Resource::TYPES))], 'summary' => ['nullable', 'string', 'max:1000'], 'authors' => ['nullable', 'string', 'max:190'],
                 'year' => ['nullable', 'integer', 'min:1950', 'max:2100'], 'external_url' => ['nullable', 'url:https,http', 'max:500'], 'tags' => ['nullable', 'string', 'max:190'],
                 'file' => ['nullable', 'file', 'max:20480', 'mimes:'.implode(',', config('society.uploads.resource_mimes'))]],
@@ -117,7 +117,11 @@ class ContentController extends Controller
             $data['sections'] = collect($data['sections'] ?? [])->filter(fn ($s) => filled($s['heading'] ?? null) || filled($s['body'] ?? null))->values()->all();
         }
         $file = $data['file'] ?? null;
-        unset($data['file']);
+        $cover = $data['cover_upload'] ?? null;
+        unset($data['file'], $data['cover_upload']);
+        if ($cover) {
+            $data['cover_media_id'] = MediaController::storeImage($cover, $data['title'], $request->user()->id)->id;
+        }
 
         $item->fill($data);
         $item->slug = $item->uniqueSlug(($data['slug'] ?? null) ?: $data['title'], $data['locale'], $item->id);

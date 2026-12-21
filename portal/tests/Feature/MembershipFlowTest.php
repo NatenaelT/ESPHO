@@ -30,7 +30,7 @@ class MembershipFlowTest extends TestCase
         $this->post('/account/application/submit')->assertSessionHasErrors('application'); // documents required
 
         $this->post('/account/application/documents', ['document_type' => 'license', 'file' => UploadedFile::fake()->create('license.pdf', 100, 'application/pdf')])->assertSessionHas('success');
-        $this->post('/account/application/documents', ['document_type' => 'license', 'file' => UploadedFile::fake()->create('bad.exe', 10, 'application/x-msdownload')])->assertSessionHasErrors('file');
+        $this->post('/account/application/documents', ['document_type' => 'license', 'file' => UploadedFile::fake()->create('bad.exe', 10, 'application/x-msdownload')])->assertSessionHasErrors('files.0');
         $doc = ApplicationDocument::firstOrFail();
         Storage::disk('private')->assertExists($doc->file_key);
 

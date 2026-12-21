@@ -101,21 +101,28 @@ class ApplicationController extends Controller
     public function upload(Request $request)
     {
         $application = $this->editable($request);
-        $data = $request->validate([
+        $files = $request->file('files') ?? ($request->hasFile('file') ? [$request->file('file')] : null);
+        $data = \Illuminate\Support\Facades\Validator::make(['document_type' => $request->input('document_type'), 'files' => $files], [
             'document_type' => ['required', Rule::in(array_keys(config('society.document_types')))],
-            'file' => ['required', 'file', 'max:'.config('society.uploads.max_kb'), 'mimes:'.implode(',', config('society.uploads.document_mimes'))],
-        ]);
-        abort_if($application->documents()->count() >= 10, 422, 'Maximum of 10 documents.');
-        $stored = PrivateFiles::store($data['file'], 'applications/'.$application->id);
-        if ($stored['scan_state'] === 'infected') {
-            PrivateFiles::delete($stored['file_key']);
-
-            return back()->withErrors(['file' => 'The file was rejected by the security scan.']);
+            'files' => ['required', 'array', 'max:10'],
+            'files.*' => ['file', 'max:'.config('society.uploads.max_kb'), 'mimes:'.implode(',', config('society.uploads.document_mimes'))],
+        ], ['files.*.max' => 'Each file must be '.round(config('society.uploads.max_kb') / 1024).' MB or smaller.'])->validate();
+        if ($application->documents()->count() + count($data['files']) > 10) {
+            return back()->withErrors(['files' => 'You can attach up to 10 documents in total.']);
         }
-        $doc = $application->documents()->create($stored + ['document_type' => $data['document_type']]);
-        AuditLogger::record('application.document_uploaded', $application, ['document' => $doc->id, 'type' => $doc->document_type]);
+        foreach ($data['files'] as $file) {
+            \App\Support\ImageShrinker::shrink($file);
+            $stored = PrivateFiles::store($file, 'applications/'.$application->id);
+            if ($stored['scan_state'] === 'infected') {
+                PrivateFiles::delete($stored['file_key']);
 
-        return back()->with('success', 'Document uploaded.');
+                return back()->withErrors(['files' => 'A file was rejected by the security scan.']);
+            }
+            $doc = $application->documents()->create($stored + ['document_type' => $data['document_type']]);
+            AuditLogger::record('application.document_uploaded', $application, ['document' => $doc->id, 'type' => $doc->document_type]);
+        }
+
+        return back()->with('success', count($data['files']) === 1 ? 'Document uploaded.' : count($data['files']).' documents uploaded.');
     }
 
     public function deleteDocument(Request $request, ApplicationDocument $document)

@@ -14,9 +14,13 @@
     @else
         <ol class="list-decimal space-y-3 pl-5 text-sm text-slate-700">
             <li>Install an authenticator app (for example Google Authenticator, Microsoft Authenticator or 1Password).</li>
-            <li>Add an account and enter this setup key, or open the link on your phone:
-                <code class="mt-2 block break-all rounded-lg bg-slate-100 px-3 py-2 font-mono text-sm tracking-wider select-all">{{ trim(chunk_split($secret, 4, ' ')) }}</code>
-                <a href="{{ $uri }}" class="link mt-1 inline-block">Open in authenticator app</a></li>
+            <li>In the app, add an account and <strong>scan this QR code</strong>:
+                <div data-qr="{{ $uri }}" data-qr-alt="QR code for your authenticator app" class="mx-auto mt-3 aspect-square w-52 rounded-lg border border-slate-200 bg-white p-2 [&_svg]:h-full [&_svg]:w-full" role="img" aria-label="QR code for your authenticator app"></div>
+                <details class="mt-3">
+                    <summary class="cursor-pointer text-brand-700">Can't scan? Enter the setup key instead</summary>
+                    <code class="mt-2 block break-all rounded-lg bg-slate-100 px-3 py-2 font-mono text-sm tracking-wider select-all">{{ trim(chunk_split($secret, 4, ' ')) }}</code>
+                    <p class="mt-1 text-xs text-slate-500">Choose "time-based". On a phone you can also <a href="{{ $uri }}" class="link">open it directly in your authenticator app</a>.</p>
+                </details></li>
             <li>Enter the 6-digit code the app shows.</li>
         </ol>
         <form method="POST" action="{{ route('mfa.enable') }}" class="mt-6 space-y-4">

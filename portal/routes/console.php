@@ -15,6 +15,7 @@ Schedule::command('payments:reconcile')->everyFiveMinutes()->withoutOverlapping(
 Schedule::command('memberships:send-reminders')->dailyAt('06:00')->timezone('Africa/Addis_Ababa')->withoutOverlapping();
 Schedule::command('memberships:expire')->dailyAt('00:15')->timezone('Africa/Addis_Ababa')->withoutOverlapping();
 Schedule::command('content:publish-scheduled')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('social:share-due')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('queue:prune-failed --hours=720')->daily();
 Schedule::command('auth:clear-resets')->daily();
 Schedule::command('society:backup')->dailyAt('02:30')->timezone('Africa/Addis_Ababa')->withoutOverlapping();

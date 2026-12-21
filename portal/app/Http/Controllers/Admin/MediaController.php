@@ -21,19 +21,37 @@ class MediaController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'file' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096', 'dimensions:max_width=6000,max_height=6000'],
-            'alt_text' => ['required', 'string', 'max:190'],
+            'files' => ['required', 'array', 'max:20'],
+            'files.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:15360', 'dimensions:max_width=12000,max_height=12000'],
+            'alt_text' => ['nullable', 'string', 'max:190'],
             'consent_confirmed' => ['accepted'],
-        ], ['consent_confirmed.accepted' => 'Confirm that consent exists for any identifiable person and that the image contains no patient information.']);
-        $file = $data['file'];
+        ], [
+            'consent_confirmed.accepted' => 'Confirm that consent exists for any identifiable person and that the images contain no patient information.',
+            'files.*.max' => 'Each picture must be 15 MB or smaller.',
+        ]);
+        foreach ($data['files'] as $file) {
+            self::storeImage($file, $data['alt_text'] ?? null, $request->user()->id);
+        }
+        $n = count($data['files']);
+
+        return back()->with('success', $n === 1 ? 'Picture uploaded.' : "{$n} pictures uploaded.");
+    }
+
+    /** Store one picture (shrunk, EXIF removed) in the public media library. */
+    public static function storeImage(\Illuminate\Http\UploadedFile $file, ?string $alt, ?int $userId): Media
+    {
+        \App\Support\ImageShrinker::shrink($file);
         $path = $file->storeAs('media/'.now()->format('Y/m'), Str::uuid().'.'.$file->extension(), 'public');
+        $name = Str::limit($file->getClientOriginalName(), 180, '');
         $media = Media::create([
-            'disk' => 'public', 'path' => $path, 'original_name' => Str::limit($file->getClientOriginalName(), 180, ''), 'mime' => $file->getMimeType(),
-            'size_bytes' => $file->getSize(), 'alt_text' => $data['alt_text'], 'consent_confirmed' => true, 'uploaded_by' => $request->user()->id,
+            'disk' => 'public', 'path' => $path, 'original_name' => $name, 'mime' => $file->getMimeType(),
+            'size_bytes' => filesize($file->getRealPath()) ?: $file->getSize(),
+            'alt_text' => $alt ?: Str::of(pathinfo($name, PATHINFO_FILENAME))->replace(['-', '_'], ' ')->squish()->limit(190, '')->toString(),
+            'consent_confirmed' => true, 'uploaded_by' => $userId,
         ]);
         AuditLogger::record('media.uploaded', $media, ['name' => $media->original_name]);
 
-        return back()->with('success', 'Image uploaded.');
+        return $media;
     }
 
     public function destroy(Media $media)
