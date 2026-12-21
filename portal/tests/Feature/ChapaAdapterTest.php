@@ -85,4 +85,15 @@ class ChapaAdapterTest extends TestCase
         $this->assertTrue($v->isSuccess());
         $this->assertSame(150000, $v->amountMinor);
     }
+
+    public function test_reserved_test_domain_emails_are_not_sent_to_chapa(): void
+    {
+        Http::fake(['api.chapa.co/*' => Http::response(['status' => 'success', 'data' => ['checkout_url' => 'https://checkout.chapa.co/checkout/payment/abc']])]);
+        $g = new ChapaV1Gateway($this->config());
+        $attempt = $this->attempt();
+        $g->initialize($attempt, ['email' => 'member8@example.test'], 'https://example.org/r');
+        Http::assertSent(fn (Request $r) => ! isset($r['email']));
+        $g->initialize($attempt, ['email' => 'real.person@gmail.com'], 'https://example.org/r');
+        Http::assertSent(fn (Request $r) => ($r['email'] ?? null) === 'real.person@gmail.com');
+    }
 }
