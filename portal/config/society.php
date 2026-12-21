@@ -59,6 +59,7 @@ return [
     | Role slugs => human names. 'member' is implicit (any account).
     */
     'roles' => [
+        'super_admin' => 'Super administrator',
         'membership_officer' => 'Membership officer',
         'finance_officer' => 'Finance officer',
         'finance_approver' => 'Finance approver',
@@ -69,7 +70,59 @@ return [
     ],
 
     /*
-    | Ability => roles allowed. Checked by Gate on every protected action.
+    | Permission catalogue shown on the Roles screen, grouped. Every key here is
+    | a Gate ability checked on protected actions. The super administrator role
+    | always has every permission.
+    */
+    // Who a membership category is for. Shapes the application form and the public membership page.
+    'member_types' => [
+        'individual' => ['label' => 'Professionals', 'intro' => 'For doctors, nurses and other health professionals and trainees working with children with blood disorders and cancer.'],
+        'organization' => ['label' => 'Organizations', 'intro' => 'For hospitals, universities, NGOs, government bodies and companies that support the society\'s mission.'],
+        'supporter' => ['label' => 'Supporters', 'intro' => 'For parents, survivors, volunteers and anyone who wants to support children with cancer and blood disorders.'],
+    ],
+    'organization_types' => [
+        'hospital' => 'Hospital or health facility', 'university' => 'University or training institution', 'ngo' => 'NGO or foundation',
+        'government' => 'Government body', 'company' => 'Company (pharma, diagnostics, other)', 'other' => 'Other',
+    ],
+
+    'permissions' => [
+        'General' => [
+            'admin.access' => 'Open the staff admin area',
+            'analytics.view' => 'View site analytics (visits, top pages, social media traffic)',
+        ],
+        'Members' => [
+            'members.view' => 'View member records',
+            'members.manage' => 'Change membership status and level',
+            'members.import' => 'Import members from CSV',
+            'members.export' => 'Export member lists',
+            'applications.review' => 'Review and decide applications',
+            'documents.view' => 'Open applicants\' uploaded documents',
+            'categories.manage' => 'Manage membership levels (categories)',
+            'fees.manage' => 'Set membership fees',
+        ],
+        'Finance' => [
+            'finance.view' => 'View invoices, payments and reports',
+            'finance.operate' => 'Record transfers, reconcile, prepare refunds',
+            'finance.approve' => 'Approve manual payments, waivers and refunds',
+            'finance.export' => 'Export finance reports',
+        ],
+        'Content' => [
+            'content.edit' => 'Write and edit pages, news, events, resources',
+            'content.publish' => 'Publish, schedule and unpublish content',
+        ],
+        'Administration' => [
+            'messages.view' => 'Read contact-form messages',
+            'templates.manage' => 'Edit e-mail templates',
+            'settings.manage' => 'Change site settings',
+            'roles.manage' => 'Create roles, set permissions and assign roles to users',
+            'audit.view' => 'View the audit log',
+            'system.health' => 'View system health',
+        ],
+    ],
+
+    /*
+    | Default permissions for the built-in roles, applied when a role is first
+    | created. After that, permissions are edited on the Roles screen.
     | System administrators deliberately have no member-record or finance access.
     */
     'abilities' => [
@@ -94,5 +147,6 @@ return [
         'roles.manage' => ['society_admin'],
         'audit.view' => ['society_admin'],
         'system.health' => ['system_admin', 'society_admin'],
+        'analytics.view' => ['society_admin', 'publisher', 'content_editor'],
     ],
 ];

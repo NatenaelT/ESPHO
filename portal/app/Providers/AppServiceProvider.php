@@ -48,9 +48,10 @@ class AppServiceProvider extends ServiceProvider
             Password::defaults(fn () => Password::min(10)->letters()->numbers());
         }
 
-        // Role/ability authorisation for every protected action.
-        foreach (config('society.abilities') as $ability => $roles) {
-            Gate::define($ability, fn (User $user) => $user->isActive() && $user->hasRole(...$roles));
+        // Permission checks for every protected action. Each role stores its own
+        // permission list (editable on the Roles screen); super admins have all.
+        foreach (\App\Models\Role::allPermissions() as $ability) {
+            Gate::define($ability, fn (User $user) => $user->isActive() && $user->hasPermission($ability));
         }
 
         RateLimiter::for('login', fn (Request $r) => Limit::perMinute(5)->by(strtolower((string) $r->input('email')).'|'.$r->ip()));

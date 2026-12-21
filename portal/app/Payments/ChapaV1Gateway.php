@@ -47,7 +47,7 @@ class ChapaV1Gateway implements PaymentGateway
             $response = $this->client()->post('/v1/transaction/initialize', array_filter([
                 'amount' => Money::toMajorString($attempt->amount_minor),
                 'currency' => $attempt->currency,
-                'email' => $customer['email'] ?? null,
+                'email' => self::deliverableEmail($customer['email'] ?? null),
                 'first_name' => $customer['first_name'] ?? null,
                 'last_name' => $customer['last_name'] ?? null,
                 'phone_number' => preg_match('/^0[79]\d{8}$/', $phone) ? $phone : null,
@@ -117,5 +117,19 @@ class ChapaV1Gateway implements PaymentGateway
         }
 
         return hash_equals(hash_hmac('sha256', $rawBody, $secret), strtolower(trim($signature)));
+    }
+
+    /**
+     * Chapa rejects addresses on reserved test domains (e.g. demo accounts on
+     * example.test). Email is optional for Chapa, so leave those out.
+     */
+    private static function deliverableEmail(?string $email): ?string
+    {
+        if (! $email || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return null;
+        }
+        $tld = strtolower(substr(strrchr($email, '.'), 1));
+
+        return in_array($tld, ['test', 'example', 'invalid', 'localhost', 'local'], true) || str_ends_with(strtolower($email), '@example.com') ? null : $email;
     }
 }

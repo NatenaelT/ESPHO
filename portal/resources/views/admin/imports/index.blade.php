@@ -9,7 +9,7 @@
         <form method="POST" action="{{ route('admin.imports.upload') }}" enctype="multipart/form-data" class="card space-y-4 p-6">
             @csrf
             <h2 class="font-semibold text-slate-900">2. Upload for preview</h2>
-            <x-field name="file" type="file" label="CSV file" accept=".csv,text/csv" required />
+            <x-dropzone name="file" label="CSV file" accept=".csv,text/csv" help="A .csv file exported from Excel or Google Sheets" required />
             <button class="btn-primary">Preview import</button>
         </form>
     </div>

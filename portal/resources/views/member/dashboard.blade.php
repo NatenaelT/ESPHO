@@ -85,6 +85,18 @@
         </section>
     </div>
 
+    @if ($memberContent !== null)
+        <section class="card mt-6 p-6">
+            <h2 class="text-sm font-semibold tracking-wide text-slate-500 uppercase">Members' corner</h2>
+            @forelse ($memberContent as $item)
+                <a href="{{ $item['url'] }}" class="mt-3 flex items-center justify-between gap-3 rounded-lg border border-slate-200 p-3 hover:border-brand-300">
+                    <span><span class="mr-2 rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{{ $item['type'] }}</span><span class="font-medium text-slate-900">{{ $item['title'] }}</span></span>
+                    <span class="shrink-0 text-xs text-slate-500">{{ $item['date'] ? local_date($item['date']) : '' }}</span>
+                </a>
+            @empty<p class="mt-3 text-sm text-slate-500">Member-only news, events and resources will appear here.</p>@endforelse
+        </section>
+    @endif
+
     @if ($notifications->isNotEmpty())
         <section class="card mt-6 p-6">
             <div class="flex items-center justify-between"><h2 class="text-sm font-semibold tracking-wide text-slate-500 uppercase">New messages</h2><a href="{{ route('member.notifications') }}" class="link text-sm">View all</a></div>

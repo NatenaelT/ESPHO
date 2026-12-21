@@ -43,7 +43,7 @@
                     <x-field name="year" type="number" label="Year" :value="$item->year" />
                     <x-field name="tags" label="Tags (comma separated)" :value="$item->tags" />
                     <x-field name="external_url" type="url" label="External link" :value="$item->external_url" />
-                    <div class="sm:col-span-2"><x-field name="file" type="file" label="File (stored privately; served via expiring links)" :help="$item->file_name ? 'Current: '.$item->file_name.' — upload to replace.' : 'PDF, Office documents, images or ZIP up to 20 MB.'" /></div>
+                    <div class="sm:col-span-2"><x-dropzone name="file" label="File (stored privately; served via expiring links)" :max-mb="20" :help="$item->file_name ? 'Current: '.$item->file_name.'. Upload to replace it' : 'PDF, Office documents, images or ZIP up to 20 MB'" /></div>
                 </section>
             @endif
         </div>
@@ -64,7 +64,11 @@
                 <x-field name="slug" label="URL slug" :value="$item->slug" help="Leave blank to generate from the title." />
                 <x-field name="published_at" type="datetime-local" label="Publish at (EAT)" :value="$dt($item->published_at)" help="Set a future time to schedule." />
                 <x-field name="unpublish_at" type="datetime-local" label="Unpublish at (EAT)" :value="$dt($item->unpublish_at)" />
-                @if (in_array($type, ['posts', 'events']))<x-select name="cover_media_id" label="Cover image" :options="$media->pluck('original_name', 'id')->all()" :value="$item->cover_media_id" placeholder="None" />@endif
+                @if (in_array($type, ['posts', 'events']))
+                    @if ($item->cover)<img src="{{ $item->cover->url() }}" alt="" class="aspect-video w-full rounded-lg object-cover">@endif
+                    <x-dropzone name="cover_upload" label="Upload a cover picture" accept="image/jpeg,image/png,image/webp" :max-mb="15" help="JPG, PNG or WebP. Resized automatically. Also used when the item is shared on social media" />
+                    <x-select name="cover_media_id" label="…or pick one from the media library" :options="$media->pluck('original_name', 'id')->all()" :value="$item->cover_media_id" placeholder="None" />
+                @endif
                 <x-field name="meta_description" type="textarea" label="Search description" rows="2" :value="$item->meta_description" />
             </section>
             <section class="card space-y-2 p-6">

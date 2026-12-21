@@ -156,7 +156,10 @@ class PublicController extends Controller
     {
         if ($visibility === 'members') {
             $user = $request->user();
-            abort_unless($user && ($user->membership?->isActive() || $user->isStaff()), 403, 'This content is available to active members. Please sign in.');
+            if (! ($user && ($user->membership?->isActive() || $user->isStaff()))) {
+                // Friendly members-only teaser instead of a bare error page.
+                throw new \Illuminate\Http\Exceptions\HttpResponseException(response()->view('public.members-only', ['signedIn' => (bool) $user], 403));
+            }
         }
     }
 

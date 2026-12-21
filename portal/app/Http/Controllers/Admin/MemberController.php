@@ -82,4 +82,21 @@ class MemberController extends Controller
 
         return back()->with('success', 'Membership status updated.');
     }
+
+    /**
+     * Move a member to another membership level (category). Takes effect for the
+     * next renewal invoice; paid periods and issued invoices keep their snapshot.
+     */
+    public function level(Request $request, User $user)
+    {
+        $data = $request->validate(['membership_category_id' => ['required', 'exists:membership_categories,id'], 'level_reason' => ['required', 'string', 'max:500']]);
+        $membership = $user->membership;
+        abort_unless($membership instanceof Membership, 404);
+        $from = $membership->category?->name;
+        $membership->update(['membership_category_id' => $data['membership_category_id']]);
+        $to = $membership->fresh()->category?->name;
+        \App\Services\AuditLogger::record('membership.level_changed', $membership, ['category' => ['from' => $from, 'to' => $to], 'reason' => $data['level_reason']]);
+
+        return back()->with('success', 'Membership level changed to '.$to.'. It applies from the next renewal.');
+    }
 }

@@ -79,6 +79,23 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->roleSlugs()->intersect($slugs)->isNotEmpty();
     }
 
+    public function isSuperAdmin(): bool
+    {
+        return $this->hasRole(Role::SUPER_ADMIN);
+    }
+
+    /** True when any of the user's roles grants the permission (super admin: always). */
+    public function hasPermission(string $permission): bool
+    {
+        return $this->roles->contains(fn (Role $r) => $r->grants($permission));
+    }
+
+    /** @return list<string> */
+    public function permissions(): array
+    {
+        return $this->roles->flatMap(fn (Role $r) => $r->effectivePermissions())->unique()->values()->all();
+    }
+
     public function roleSlugs()
     {
         return $this->roles->pluck('slug');

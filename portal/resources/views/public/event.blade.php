@@ -1,7 +1,10 @@
 <x-layouts.public :title="$event->title" :description="$event->meta_description ?? $event->summary">
     <x-page-header :title="$event->title" :subtitle="$event->summary" :eyebrow="\App\Models\Event::TYPES[$event->type] ?? 'Event'" />
     <div class="container-page grid gap-10 py-12 lg:grid-cols-[1fr_320px]">
-        <div class="prose-content text-lg">{!! render_markdown($event->body) !!}</div>
+        <div>
+            <div class="prose-content text-lg">{!! render_markdown($event->body) !!}</div>
+            @if ($event->visibility === 'public')<x-share-bar :url="route('events.show', $event->slug)" :title="$event->title" />@endif
+        </div>
         <aside class="card h-fit space-y-4 p-6">
             <div><p class="text-xs font-semibold tracking-wide text-slate-500 uppercase">When</p>
                 <p class="mt-1 font-medium text-slate-900">{{ local_date($event->starts_at, 'l j F Y, H:i') }}@if ($event->ends_at) – {{ local_date($event->ends_at, $event->ends_at->isSameDay($event->starts_at) ? 'H:i' : 'j F Y, H:i') }}@endif</p>
