@@ -1,0 +1,202 @@
+[
+ {
+  "img": "assets/img/guests/DrDerejeDuguma.jpg",
+  "name": "Dr. Dereje Duguma",
+  "title": "State Minister, Health Service and Program Wing",
+  "bio": "Dr. Dereje Duguma Gemeda is the State Minister for the Program Wing at the Ministry of Health, Ethiopia. Appointed in March 2020, he has been at the forefront of the country’s COVID-19 pandemic surveillance, prevention, and treatment responses. Currently, he leads the efforts to maintain, restore, and strengthen post-pandemic health services across the national sector.\n\nPrior to this appointment, he served in the Oromia Regional Health Bureau for six years in several high-level positions, including Monitoring, Evaluation, and Planning Director, Deputy Regional Bureau Head, and Regional Health Bureau Head. During his leadership in Oromia, Dr. Dereje spearheaded the implementation of regional health programs as part of the National Health Sector Transformation Strategy.\n\nWith over 10 years of experience, Dr. Dereje is a physician who began his career serving in rural hospitals. He later specialized in Public Health in Italy, gaining extensive experience as a clinician, academician, and public health leader.\n\nA passionate advocate for health system reforms, he has received numerous honors, including a gold medal from Mekelle University and awards from international organizations for his outstanding leadership. Beyond his ministry role, he serves as Chair for Wolkite University and the Ethiopian Red Cross Society.",
+  "group": "guest",
+  "modal": "modal-dereje-duguma"
+ },
+ {
+  "img": "assets/img/speakers/DrAbelHailu.jpg",
+  "name": "Dr. Abel Hailu",
+  "title": "Pediatric Hematologist-Oncologist",
+  "bio": "Dr. Abel Hailu, MD is a distinguished Pediatric Hematologist-Oncologist and the Founding President of the Ethiopian Society of Pediatric Hematology and Oncology (ESPHO). With more than a decade of clinical experience, he has provided care to thousands of children with cancer across Ethiopia. Dr. Abel received his medical degree from Adama University, completed residency training in Pediatrics and Child Health at Addis Ababa University, and undertook fellowship training in Pediatric Hematology and Oncology through a collaboration between Addis Ababa University and Tel Aviv Sourasky Medical Center, Israel.\n\nAs ESPHO’s inaugural president, Dr. Abel has played a central role in establishing the society, defining its strategic vision, and advancing national collaboration in pediatric cancer care. He chairs the National Childhood Cancer Supportive Care Guidelines, serves as Vice Chair of the National Acute Lymphoblastic Leukemia Treatment Program, and is a member of the National Central Protocol Review Committee.\n\nIn addition to his academic and policy leadership, he is Co-founder and Medical Director of Lancet Maternity, Children Health & Surgical Center and leads initiatives to expand pediatric oncology services within Ethiopia and the region.",
+  "group": "speaker",
+  "modal": "modal-abel-hailu"
+ },
+ {
+  "img": "assets/img/speakers/JenniferGeel.jpg",
+  "name": "Prof. Jennifer Geel",
+  "title": "Head of Paediatric Haematology-Oncology",
+  "bio": "Prof. Jennifer Geel is the Head of Paediatric Haematology-Oncology at Charlotte Maxeke Johannesburg Academic Hospital. She currently serves as President of SIOP Africa, the African branch of the International Society of Paediatric Oncology.\n\nProf. Geel is the Principal Investigator of the South African National Hodgkin Lymphoma Group and a founder member of SEARCH, the research arm of the South African Association of Paediatric Haematology-Oncology.\n\nShe has co-authored over 45 peer-reviewed publications and has a strong academic and clinical interest in stem cell transplantation and the GICC 6 focus cancers. Prof. Geel actively supervises multiple PhD and Master’s students, contributing significantly to research capacity building and the advancement of pediatric cancer care in Africa.",
+  "group": "speaker",
+  "modal": "modal-jennifer-geel"
+ },
+ {
+  "img": "assets/img/speakers/HaileyesusEndalew.jpg",
+  "name": "Dr. Haileyesus Adam",
+  "title": "Assistant Professor of Pediatrics and Child Health",
+  "bio": "Dr. Haileyesus Adam Endalew, MD is an Assistant Professor of Pediatrics and Child Health at Addis Ababa University and a nationally recognized Pediatric Hematologist-Oncologist. He is Head of the Pediatric Hematology/Oncology Division at Tikur Anbessa Specialized Hospital, where he played a pioneering role in establishing Ethiopia’s first pediatric hematology-oncology unit.\n\nDr. Haileyesus has been instrumental in expanding pediatric cancer care, fellowship training, and national guideline development in Ethiopia, while actively contributing to regional and international collaborations with SIOP Africa and St. Jude Global.\n\nHe is a founding member and Vice President of the Ethiopian Society of Pediatric Hematology and Oncology (ESPHO) and has been central to advancing the society’s mission.",
+  "group": "speaker",
+  "modal": "modal-haileyesus-endalew"
+ },
+ {
+  "img": "assets/img/speakers/EricBouffet.jpg",
+  "name": "Professor Eric Bouffet",
+  "title": "Emeritus Professor of Paediatrics",
+  "bio": "Professor Eric Bouffet, MD is an Emeritus Professor of Paediatrics at the University of Toronto and an internationally recognized leader in pediatric neuro-oncology. He served for over two decades as Head of the Neuro-Oncology Section at The Hospital for Sick Children (SickKids), Toronto, and held the Garron Family Chair in Childhood Cancer Research.\n\nProfessor Bouffet has played a transformative role in advancing treatment and clinical trials for childhood brain tumors worldwide, with a strong commitment to strengthening pediatric oncology care in resource-limited settings.\n\nA former President of the International Society of Paediatric Oncology (SIOP), he has authored more than 700 peer-reviewed publications and is widely honored for his contributions to global child cancer care.",
+  "group": "speaker",
+  "modal": "modal-eric-bouffet"
+ },
+ {
+  "img": "assets/img/speakers/GitaNaidu.jpg",
+  "name": "Prof. Gita Naidu",
+  "title": "Head of Paediatric Oncology",
+  "bio": "Prof. Gita Naidu, MBChB, MMed, PhD, FCPaed (SA) is a distinguished South African pediatric oncologist and global leader in childhood cancer care. She serves as Head of Paediatric Oncology at Chris Hani Baragwanath Academic Hospital and Academic Head of Paediatric Oncology at the University of the Witwatersrand, and is Director of Paediatric Oncology for Sub-Saharan Africa at St. Jude Global.\n\nProf. Naidu has played a pivotal role in strengthening pediatric oncology services, training, and research across Africa, with particular focus on equitable access to quality cancer care, implementation science, and supportive care in resource-limited settings.\n\nShe has led national and continental initiatives, authored numerous high-impact publications, and actively contributes to international guideline development.",
+  "group": "speaker",
+  "modal": "modal-gita-naidu"
+ },
+ {
+  "img": "assets/img/speakers/RabiaWali.jpg",
+  "name": "Dr. Rabia Muhammad Wali",
+  "title": "Consultant Paediatric Hematologist-Oncologist",
+  "bio": "Dr. Rabia Muhammad Wali, MBBS, FCPS, FRCPCH is a Consultant Paediatric Hematologist-Oncologist currently serving at King Abdullah Specialized Children Hospital, Riyadh, Saudi Arabia. She previously worked for over a decade at Shaukat Khanum Memorial Cancer Hospital and Research Centre, Pakistan.\n\nDr. Wali is fellowship-trained in Paediatric Hematology-Oncology from Aga Khan University Hospital and the Royal College of Paediatrics and Child Health (UK). She has authored more than 35 peer-reviewed publications.\n\nShe is an active leader in pediatric oncology, serving as General Secretary of the Pakistan Society of Paediatric Oncology (PSPO) and contributing to international collaborations with St. Jude Global and the Aslan Project.",
+  "group": "speaker",
+  "modal": "modal-rabia-wali"
+ },
+ {
+  "img": "assets/img/speakers/DiribaHordofa.jpg",
+  "name": "Dr. Diriba Fufa Hordofa",
+  "title": "Associate Professor of Pediatrics and Child Health",
+  "bio": "Dr. Diriba Fufa Hordofa, MD, MSc is an Associate Professor of Pediatrics and Child Health and a Pediatric Hematologist–Oncologist at Jimma University, Ethiopia. He currently serves as Head of the Pediatric Hematology and Oncology Unit at Jimma University Medical Center.\n\nDr. Diriba has contributed extensively to childhood cancer capacity building in Ethiopia, including the establishment of pediatric oncology services, development of hospital-based cancer registries, and advancement of care closer to patients through satellite clinics.\n\nHe is an active member of the Ethiopian Society of Pediatric Hematology and Oncology (ESPHO) and has played an important role in supporting the society’s mission through research collaboration and national advocacy.",
+  "group": "speaker",
+  "modal": "modal-diriba-hordofa"
+ },
+ {
+  "img": "assets/img/speakers/DrSadafAltaf.jpg",
+  "name": "Dr. Sadaf Altaf",
+  "title": "Section Head of Pediatric Oncology",
+  "bio": "Dr. Sadaf Altaf is a Pediatric Hematologist/Oncologist working as Associate Professor, fellowship director and section head of Pediatric Oncology at Aga Khan University Hospital, Karachi Pakistan. She has been actively involved in helping develop Pediatric Oncology infrastructure across Pakistan by developing various educational and training activities.\n\nShe is the current vice president of Pakistan Society of Pediatric Oncology (PSPO) and chair of the society’s Education Committee. She has held several leadership positions in SIOP (International Society of Pediatric Oncology), including co-chair of the supportive care group of the Global Health Network, steering member of the new Supportive Care Network and Membership Committee.\n\nDr. Sadaf and her team have established a dedicated Pediatric BMT service at AKU. Her areas of interest include benign hematology with a focus in Transplants in both benign and malignant disorders.",
+  "group": "speaker",
+  "modal": "modal-sadaf-altaf"
+ },
+ {
+  "img": "assets/img/speakers/SheilaWeitzman.png",
+  "name": "Professor Sheila Weitzman",
+  "title": "Senior Pediatric Hematologist-Oncologist",
+  "bio": "Professor Sheila Weitzman, MD, FRCP(C) is a senior pediatric hematologist-oncologist at The Hospital for Sick Children (SickKids), Toronto, and Professor of Pediatrics at the University of Toronto, with over 40 years of experience. She is a founding leader and senior advisor of the ASLAN Project.\n\nProf. Weitzman has held numerous leadership roles, including Head of the Leukemia/Lymphoma Section and Associate Director of Clinical Services at SickKids. She is a long-standing member of major international research collaborations such as the Children’s Oncology Group.\n\nHer research and clinical work have significantly advanced the management of Langerhans cell histiocytosis, hemophagocytic lymphohistiocytosis, and rare hematologic disorders.",
+  "group": "speaker",
+  "modal": "modal-sheila-weitzman"
+ },
+ {
+  "img": "assets/img/speakers/DavidKorones.jpg",
+  "name": "Dr. David Nathan Korones",
+  "title": "Professor of Pediatrics, Oncology, and Neurology",
+  "bio": "Dr. David Nathan Korones, MD is a Professor of Pediatrics, Oncology, and Neurology at the University of Rochester Medical Center, USA. He is a board-certified pediatric hematologist-oncologist and a recognized leader in pediatric oncology and pediatric palliative care.\n\nDr. Korones has decades of clinical and academic experience, including serving as Chief of Pediatric Palliative Care and Medical Director of major pediatric programs.\n\nHe has been deeply involved in global pediatric oncology capacity building, including long-standing contributions to pediatric cancer care and training initiatives in Ethiopia, and serves on multiple international advisory boards.",
+  "group": "speaker",
+  "modal": "modal-david-korones"
+ },
+ {
+  "img": "assets/img/speakers/DrGashawArega.jpg",
+  "name": "Dr. Gashaw Arega",
+  "title": "ESPHO Executive Committee & CPID Director",
+  "bio": "Dr. Gashaw Arega is a Pediatric Hematologist–Oncologist at Tikur Anbessa Specialized Hospital, Addis Ababa University (AAU). He earned his Doctor of Medicine from AAU in 2017, completed his specialty training in Pediatrics and Child Health in 2021, and obtained a Master of Public Health in 2023.\n\nIn 2024, Dr. Gashaw completed his fellowship in Pediatric Hematology and Oncology, a prestigious joint program between Addis Ababa University, Aga Khan University, and Indus Hospital, Pakistan. During his residency, he served as Chief Resident in the Department of Pediatrics and Child Health at AAU.\n\nA driving force in the field, Dr. Gashaw played a pivotal role—from conception to implementation—in the establishment of the Ethiopian Society of Pediatric Hematology and Oncology (ESPHO). He is a founding member and Executive Committee member of ESPHO, and has served as General Secretary and CPID Director of the Ethiopian Society of Hematology and Oncology (ESHO) since 2022.\n\nHe currently chairs the National Retinoblastoma (RB) Protocol Development Committee and has authored over 40 publications in international peer-reviewed journals. His academic excellence has been recognized with the ESHO Best Research Award (2023, 2024) and the Best Graduating Pediatrics Resident Award (2022). He is deeply committed to the mentorship of the next generation of pediatric specialists in Ethiopia.",
+  "group": "speaker",
+  "modal": "modal-gashaw-arega"
+ },
+ {
+  "img": "assets/img/speakers/DrAmitDotan.jpg",
+  "name": "Dr. Amit Dotan",
+  "title": "Head of Pediatric Bone Marrow Transplant Service, TASMC",
+  "bio": "Dr. Amit Dotan is a senior Pediatric Hematologist-Oncologist and Bone Marrow Transplant (BMT) specialist, currently serving as Head of the Pediatric BMT Service at Tel Aviv Sourasky Medical Center, Israel. He earned his medical degree from the Hebrew University and completed advanced fellowship training at SickKids Hospital, Toronto, and McGill University, Montreal.\n\nBoard-certified in Israel, Dr. Dotan’s clinical expertise focuses on pediatric leukemia, hematopoietic stem cell transplantation, and minimal residual disease assessment. He is a frequent contributor to leading journals such as *Pediatric Blood & Cancer* and the *Journal of Pediatric Hematology/Oncology*.\n\nBeyond his clinical work in Israel, Dr. Dotan is a dedicated leader in global health. He has extensive experience in Ethiopia, contributing to clinical care and the strengthening of oncology systems. He is a key leader in the ASLAN Project, an international initiative focused on building sustainable capacity for pediatric oncology in low-income countries.\n\nAs a keynote speaker for the ESPHO inauguration, Dr. Dotan brings a wealth of expertise in global oncology and capacity building. He remains deeply committed to medical education, mentoring the next generation of specialists across Israel, Canada, and the international community.",
+  "group": "speaker",
+  "modal": "modal-amit-dotan"
+ },
+ {
+  "img": "assets/img/speakers/DrMamudeDinkiye.jpg",
+  "name": "Dr. Mamude Dinkiye Ali",
+  "title": "General Secretary, ESPHO & Unit Head, SPHMMC",
+  "bio": "Dr. Mamude Dinkiye Ali is a distinguished Pediatric Hematologist and Oncologist, serving as the Unit Head of Pediatric Oncology at St. Paul’s Hospital Millennium Medical College (SPHMMC) and an Assistant Professor of Pediatrics and Child Health. With over 22 years of experience, he has dedicated his career to advancing specialized pediatric care and strengthening health systems across Ethiopia.\n\nHe holds a sub-specialty in Pediatric Hemato-Oncology and a specialization in Pediatrics & Child Health from Addis Ababa University, as well as a Master’s in Public Health from Hawassa University. Dr. Mamude has played a key role in managing high-impact programs with global organizations including the World Bank, USAID, WHO, and UNICEF.\n\nAs a founding member and General Secretary of the Ethiopian Society of Pediatric Hematology and Oncology (ESPHO), Dr. Mamude drives national initiatives to develop pediatric oncology policies and establish multidisciplinary treatment frameworks. His work is recognized for combining clinical excellence with academic rigor and a deep commitment to resource-limited settings.\n\nDr. Mamude is an active member of several prestigious organizations, including the American Society of Pediatric Hematology and Oncology (ASPHO) and the Ethiopian Medical Association. He continues to be a visionary leader in building professional capacity and advancing cancer care outcomes in the Horn of Africa.",
+  "group": "speaker",
+  "modal": "modal-mamude-dinkiye"
+ },
+ {
+  "img": "assets/img/speakers/DrZewduTerefework.png",
+  "name": "Dr. Zewdu Terefework",
+  "title": "Adjunct Associate Professor & Geneticist",
+  "bio": "Dr. Zewdu Terefework is an accomplished research scientist and educator specializing in microbiology, molecular biology, and genetic testing. He earned his MSc and Ph.D. in Microbiology from the University of Helsinki and holds advanced certifications in genomics in medicine, clinical diagnostics, and genetic counseling.\n\nCurrently, Dr. Zewdu is an Adjunct Associate Professor at Addis Ababa University’s School of Laboratory Medicine and teaches at Myungsung Christian Medical College (MCM). He also operates a private genetic testing laboratory in Addis Ababa, bridging the gap between academic research and clinical diagnostic services.\n\nHis versatile research expertise spans the molecular diagnostics of congenital anomalies and inherited diseases to the identification of microbes through molecular fingerprinting. He has published extensively in peer-reviewed journals and authored several book chapters on molecular biology and plant-microbe symbiotic relationships.\n\nBeyond human genetics, Dr. Zewdu’s work contributes to sustainable agriculture and bioremediation. He remains a key figure in the Ethiopian scientific community, dedicated to advancing genomic technologies and providing expert genetic counseling for families and clinicians alike.",
+  "group": "speaker",
+  "modal": "modal-zewdu-terefework"
+ },
+ {
+  "img": "assets/img/speakers/DrRathnadevi.jpg",
+  "name": "Dr. Rathnadevi",
+  "title": "Senior Consultant, Radiation Oncology & Cyberknife Services",
+  "bio": "Dr. Rathnadevi is a renowned Radiation Oncologist with over 20 years of experience in the treatment of cancer. She specializes in the treatment of brain tumors and holds a deep interest in cancers affecting women. As a leader in her field, she is recognized as an expert in HDR Brachytherapy and the CyberKnife system.\n\nIn addition to her clinical mastery of the CyberKnife, she specializes in advanced techniques including IMRT, IGRT, 3DCRT, Stereotactic Conformal Radiotherapy, and Stereotactic Radiosurgery. Her academic journey includes post-graduate studies at MMC, Chennai, followed by prestigious fellowship training at Chicago University and CyberKnife training at Sunnyvale, USA.\n\nThroughout her distinguished career, Dr. Rathnadevi has been an active member of international organizations such as ESTRO, the Cyber Knife Society, and the Association of Radiation Oncologists of India. She is a dedicated advocate for oncology services in underserved regions, earning awards for her outstanding work in treating women's cancers in rural areas.\n\nShe joins the ESPHO inauguration as a Senior Consultant, bringing a wealth of expertise in cutting-edge radiation technologies and a commitment to advancing cancer care equity and innovation.",
+  "group": "speaker",
+  "modal": "modal-rathnadevi"
+ },
+ {
+  "img": "assets/img/speakers/SaraIbrahim.jpg",
+  "name": "Sara Ibrahim",
+  "title": "Executive Director, TAPCCO",
+  "bio": "Sara Ibrahim is the Executive Director of the Tesfa Addis Parents Childhood Cancer Organization (TAPCCO), Ethiopia’s only civil society organization solely dedicated to the fight against childhood cancer. Since joining at the organization's inception in 2012, she has been instrumental in establishing parent support groups and specialized programs that bridge the gap between clinical care and community support.\n\nUnder her visionary leadership, TAPCCO now partners with five major public hospitals across four regions of Ethiopia, including Tikur Anbessa and Jimma University Hospital. Her initiatives have supported over 3,000 patients and parents, resulting in a staggering 70% reduction in treatment abandonment and ensuring that childhood cancer is recognized as a national priority by the government.\n\nSara holds a B.A. in Sociology and Social Administration and an M.A. in Regional and Local Development Studies from Addis Ababa University. With over 20 years of experience in community development, she has previously managed high-impact economic empowerment programs led by USAID and the European Union.\n\nAs a key partner in the ESPHO inauguration, Sara brings deep expertise in social administration and a lifetime of dedication to ensuring that no child fights cancer alone in Ethiopia.",
+  "group": "speaker",
+  "modal": "modal-sara-ibrahim"
+ },
+ {
+  "img": "assets/img/speakers/DrKunuzAbdella.jpg",
+  "name": "Dr. Kunuz Abdella",
+  "title": "Senior Advisor, Federal Ministry of Health",
+  "bio": "Dr. Kunuz Abdella is a distinguished public health professional with over 20 years of experience in health system policy research, program development, and strategic planning. His career is built on a foundation of cumulative expertise, ranging from grassroots health program implementation at the district level to high-level national and international health program design.\n\nCurrently, he serves as a Senior Advisor to the Federal Ministry of Health (FMoH) of Ethiopia, specifically focusing on Non-Communicable Diseases (NCDs) and Cancer. In this capacity, he provides strategic leadership and management oversight to ensure that cancer care is integrated into the national health agenda.\n\nThroughout his two decades of service, Dr. Kunuz has been instrumental in shaping policies that strengthen health systems and improve access to specialized care. His expertise in strategic leadership makes him a vital link between clinical oncology services and national health governance.\n\nAs a speaker for the ESPHO inauguration, Dr. Kunuz brings a wealth of knowledge on how to scale cancer interventions and align society goals with Ethiopia’s broader public health objectives.",
+  "group": "speaker",
+  "modal": "modal-kunuz-abdella"
+ },
+ {
+  "img": "assets/img/speakers/JulieBroas.jpg",
+  "name": "Julie M. Broas, JD",
+  "title": "Executive Director & Founder, The Aslan Project",
+  "bio": "Julie M. Broas is the Executive Director and Founding Board Member of The Aslan Project, a nonprofit organization dedicated to transforming pediatric cancer care in low-resource settings. Since 2012, she has led the development and scaling of national training programs and clinical capacity-building initiatives, with a primary focus on Ethiopia.\n\nJulie is an expert in building cross-sector partnerships between ministries of health, academic institutions, and international cancer centers. Her work centers on health-system strengthening, workforce development, and securing the sustainable funding necessary for long-term pediatric oncology services. She represents The Aslan Project globally, engaging with policymakers and health stakeholders to advocate for equitable care.\n\nPrior to her leadership in global health, Julie had a distinguished legal career, specializing in labor and employment law at Jones Day and serving the Washington Legal Clinic for the Homeless. She is a graduate of Columbia University Law School and Harvard University, where she graduated magna cum laude.\n\nAs a strategic leader for the ESPHO inauguration, Julie brings deep expertise in governance and advocacy. Her dedication to workforce development remains a cornerstone in the mission to build sustainable pediatric hematology-oncology capacity across Ethiopia.",
+  "group": "speaker",
+  "modal": "modal-julie-broas"
+ },
+ {
+  "img": "assets/img/speakers/DrNeemaBhat.jpg",
+  "name": "Dr. Neema Bhat",
+  "title": "Consultant Hematologist & BMT Physician, Apollo Hospitals",
+  "bio": "Dr. Neema Bhat (MBBS, MD) is based at Apollo Hospitals, Bangalore. She has over 8 years of experience in Hematology and Oncology, with a specific specialization in stem cell transplantation.\n\nA Gold Medalist in Physiology, Dr. Bhat completed her advanced training in the USA for Hematology/Oncology and Bone Marrow Transplantation. Her leadership experience includes directing a major Thalassemia transplant program.\n\nCurrently, she serves as a Consultant Hematologist and BMT Physician across several hospitals in Bangalore. Dr. Bhat has contributed significantly to medical literature, having published over 15 papers and presented her findings at various international forums.",
+  "group": "speaker",
+  "modal": "modal-neema-bhat"
+ },
+ {
+  "img": "assets/img/speakers/ProfAzizaShad.jpg",
+  "name": "Prof. Aziza T. Shad, MD",
+  "title": "Ellen W. P. Wasserman Chair of Pediatrics, Sinai Baltimore",
+  "bio": "AZIZA Aziza T. Shad is an internationally renowned Pediatric Hematologist-Oncologist and global health leader. She serves as the Ellen W. P. Wasserman Chair of Pediatrics and Chief of Pediatric Hematology-Oncology at the Herman and Walter Samuelson Children’s Hospital at Sinai, Baltimore. Additionally, she is a Professor of Pediatrics and Oncology at Georgetown University.\n\nAs the Co-Founder and Medical Director of The Aslan Project, Prof. Shad has dedicated her career to strengthening pediatric oncology care in low- and middle-income countries. She has played a pivotal advisory role in Ethiopia’s national pediatric oncology strategy and is actively involved in the WHO Global Initiative for Childhood Cancer.\n\nBeyond her clinical leadership, Prof. Shad is the Director of the Kara Amey Cancer Survivorship Program. She is widely published and internationally recognized for her contributions to cancer survivorship and capacity building in resource-limited settings.\n\nA cornerstone of the international partnership with ESPHO, Prof. Shad brings decades of humanitarian and academic service to the inauguration, continuing her lifelong mission to ensure equitable access to childhood cancer care globally.",
+  "group": "speaker",
+  "modal": "modal-aziza-shad"
+ },
+ {
+  "img": "assets/img/speakers/DrAbduAdem.jpg",
+  "name": "Dr. Abdu Adem Yesufe",
+  "title": "Assistant Professor & Oncology Program Director, SPHMMC",
+  "bio": "Dr. Abdu Adem Yesufe is an Assistant Professor of Clinical Oncology at St. Paul’s Hospital Millennium Medical College (SPHMMC), Addis Ababa. He serves as the Program Director of the Adult Hematology and Medical Oncology Fellowship and plays a key leadership role in the development, startup, and Public–Private Partnership (PPP) management of the SPHMMC Oncology Center.\n\nHe is a prominent figure in international oncology, serving as an ASCO Sub-Saharan Africa Regional Council Member and an IAEA iMPACT focal team member. Dr. Abdu has been instrumental in the establishment of multidisciplinary tumor boards, national palliative care curricula, and comprehensive oncology training programs throughout Ethiopia.\n\nHis work focuses on improving access to high-quality cancer care through system-wide capacity building and evidence-based practice. With extensive experience in academic leadership and clinical research, he continues to lead initiatives that standardize oncology guidelines and enhance quality improvement programs nationwide.",
+  "group": "speaker",
+  "modal": "modal-abdu-adem"
+ },
+ {
+  "img": "assets/img/speakers/DrAbdulkadirGidey.jpg",
+  "name": "Dr. Abdulkadir Mohammedsaid Gidey",
+  "title": "Head of Hematology & Oncology Unit, AAU",
+  "bio": "Dr. Abdulkadir Mohammedsaid Gidey is an Assistant Professor of Pediatrics and the Head of the Hematology and Oncology Unit at Addis Ababa University’s College of Health Sciences. A senior pediatric oncologist, he completed advanced subspecialty training at the renowned Tata Memorial Hospital in India and Children’s Cancer Hospital 57357.\n\nDr. Abdulkadir has a distinguished record of academic and clinical leadership, having previously served as the Medical Director of Tikur Anbessa Specialized Hospital and Dean of the College of Health Sciences at Mekelle University. His career has been defined by his pivotal role in health system strengthening, hospital management, and the expansion of medical education in Ethiopia.\n\nAs a former President and Vice President of the Ethiopian Society of Hematology and Oncology (ESHO), he remains a leading advocate for family-centered care and improved training for specialists. An active researcher and mentor, he has contributed extensively to international publications, focusing on the development of sustainable pediatric cancer services and clinical excellence.",
+  "group": "speaker",
+  "modal": "modal-abdulkadir-gidey"
+ },
+ {
+  "img": "assets/img/speakers/DrSelamawitAyele.jpg",
+  "name": "Dr. Selamawit Ayele Alaro",
+  "title": "National NCD & Mental Health Program Lead, MoH",
+  "bio": "Dr. Selamawit Ayele Alaro is a medical doctor and Assistant Professor of Pediatrics and Child Health, currently serving as the National Non-Communicable Diseases (NCD) and Mental Health Program Lead at the Ethiopian Ministry of Health. In this capacity, she provides national leadership in the design and implementation of strategies addressing cancer, hypertension, diabetes, and mental health.\n\nDr. Selamawit plays a pivotal role in strengthening cancer prevention and treatment in Ethiopia, focusing on improving access to essential medicines and integrating innovative approaches into cancer management. Her expertise in health policy and strategic planning is backed by a strong background in multisectoral collaboration and high-level academic leadership.\n\nPrior to her current role at the Ministry, she served in senior leadership positions, including Vice President of Dilla University. This unique blend of clinical expertise, academic administration, and public health leadership allows her to bridge the gap between institutional training and national health outcomes.\n\nAs a speaker for the ESPHO inauguration, Dr. Selamawit contributes her extensive experience in health system strengthening and her dedicated advocacy for advancing equitable, high-quality cancer care across Ethiopia.",
+  "group": "speaker",
+  "modal": "modal-selamawit-ayele"
+ },
+ {
+  "img": "assets/img/speakers/DrMulualemNigusie.JPG",
+  "name": "Dr. Mulualeme Nigusie",
+  "title": "Head of Project Planning, ESPHO & Unit Head, HUCSH",
+  "bio": "Dr. Mulualeme Nigusie is a founding Pediatric Hematologist-Oncologist and the Unit Head of Pediatric Oncology at Hawassa University Comprehensive Specialized Hospital (HUCSH). After earning his MD from Arbaminch University, he completed his specialty training at Addis Ababa University and a prestigious fellowship in collaboration with Tata Medical Center, India.\n\nA visionary in regional healthcare, Dr. Mulualeme established Hawassa University’s first pediatric oncology unit, creating a fully functional center that providing life-saving treatment to children across the region. His leadership extends to the national level, where he serves as the Project Planning and Management Leader and Executive Committee Member of ESPHO.\n\nDr. Nigusie chairs the National Wilms’ Tumor Protocol Technical Working Group and is a key member of the National Pediatric Oncology Protocol Review Committee. His work is instrumental in standardizing national treatment protocols and fostering collaborations between local institutions and international partners.\n\nAn active researcher and member of SIOP, the Ethiopian Pediatrics Society, and ESHO, Dr. Mulualeme is dedicated to improving survival rates and ensuring equitable access to care. He continues to focus on capacity building and clinical excellence to strengthen the future of pediatric oncology in Ethiopia.",
+  "group": "speaker",
+  "modal": "modal-mulualeme-nigusie"
+ }
+]

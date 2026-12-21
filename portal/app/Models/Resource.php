@@ -12,7 +12,9 @@ class Resource extends Model
 
     public const TYPES = ['publication' => 'Publication', 'guideline' => 'Guideline', 'presentation' => 'Presentation', 'training' => 'Training material', 'document' => 'Society document'];
 
-    protected $fillable = ['type', 'title', 'summary', 'body', 'authors', 'year', 'external_url', 'file_key', 'file_name', 'file_mime', 'file_size', 'tags'];
+    protected $fillable = ['type', 'title', 'summary', 'body', 'authors', 'year', 'external_url', 'file_key', 'file_name', 'file_mime', 'file_size', 'tags', 'notified_at'];
+
+    protected $casts = ['notified_at' => 'datetime'];
 
     protected $hidden = ['file_key'];
 }

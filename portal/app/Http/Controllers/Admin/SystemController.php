@@ -22,6 +22,10 @@ class SystemController extends Controller
     public const SETTINGS = [
         'home.hero_title' => ['label' => 'Homepage headline', 'type' => 'text'],
         'home.hero_text' => ['label' => 'Homepage introduction', 'type' => 'textarea'],
+        'home.stats' => ['label' => 'Homepage key figures, one per line: value | label (for example 25% | current access rate)', 'type' => 'textarea'],
+        'contact.email' => ['label' => 'Public contact email', 'type' => 'text'],
+        'contact.phone' => ['label' => 'Public contact phone', 'type' => 'text'],
+        'contact.address' => ['label' => 'Office address', 'type' => 'text'],
         'finance.bank_instructions' => ['label' => 'Bank transfer instructions shown on invoices (approved account details only)', 'type' => 'textarea'],
         'finance.receipt_footer' => ['label' => 'Receipt footer (fiscal/receipt policy text)', 'type' => 'textarea'],
         'membership.certificate_signatory' => ['label' => 'Certificate signatory name and title', 'type' => 'text'],

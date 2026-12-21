@@ -24,6 +24,10 @@ class TemplateSeeder extends Seeder
             ['staff_approval_needed', 'Staff: approval needed', 'Approval needed: {item}', '{item} is waiting for independent finance approval.'],
             ['staff_payment_exception', 'Staff: payment exception', 'Payment exception: {reference}', 'Payment attempt {reference} needs manual review: {reason}.'],
             ['staff_contact_message', 'Staff: new message', 'New message: {subject}', 'A new message "{subject}" was received from {from}.'],
+            ['staff_contribution_submitted', 'Staff: knowledge-hub submission', 'New {type} to review: {title}', '{member} submitted "{title}" to the knowledge hub. Please review it.'],
+            ['contribution_approved', 'Knowledge hub: submission published', 'Your {type} is published', 'Thank you for contributing to the knowledge hub. "{title}" has been reviewed and is now published.'],
+            ['contribution_changes', 'Knowledge hub: changes requested', 'Changes requested: {title}', "The reviewer asked for the following changes to \"{title}\":\n\n{note}\n\nPlease update it and submit it again."],
+            ['contribution_rejected', 'Knowledge hub: not accepted', 'Your submission: {title}', "Thank you for your submission. \"{title}\" was not accepted for the knowledge hub.\n\nReason: {note}"],
         ];
         foreach ($t as [$key, $name, $subject, $body]) {
             NotificationTemplate::firstOrCreate(['key' => $key], ['name' => $name, 'subject' => $subject, 'body' => $body, 'send_email' => true, 'send_in_app' => ! str_starts_with($key, 'staff_') || true]);

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Partner extends Model
 {
-    protected $fillable = ['name', 'website', 'description', 'logo_media_id', 'is_approved', 'sort_order'];
+    protected $fillable = ['name', 'website', 'description', 'logo_media_id', 'is_approved', 'sort_order', 'kind'];
 
     protected $casts = ['is_approved' => 'boolean'];
 

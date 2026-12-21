@@ -17,9 +17,9 @@
             <div class="card p-6 text-sm">
                 <h2 class="font-bold text-slate-900">Official contact</h2>
                 <dl class="mt-3 space-y-2">
-                    <div><dt class="text-slate-500">Email</dt><dd>{{ config('society.contact.email') ?? 'To be published' }}</dd></div>
-                    <div><dt class="text-slate-500">Phone</dt><dd>{{ config('society.contact.phone') ?? 'To be published' }}</dd></div>
-                    <div><dt class="text-slate-500">Address</dt><dd>{{ config('society.contact.address') ?? 'To be published' }}</dd></div>
+                    <div><dt class="text-slate-500">Email</dt><dd>{{ society_contact('email') ?? 'To be published' }}</dd></div>
+                    <div><dt class="text-slate-500">Phone</dt><dd>{{ society_contact('phone') ?? 'To be published' }}</dd></div>
+                    <div><dt class="text-slate-500">Address</dt><dd>{{ society_contact('address') ?? 'To be published' }}</dd></div>
                 </dl>
             </div>
             <div class="card p-6 text-sm">

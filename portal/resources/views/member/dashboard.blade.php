@@ -2,6 +2,20 @@
     <h1 class="text-2xl font-bold tracking-tight text-slate-900">Welcome, {{ $user->profile?->first_name ?? $user->name }}</h1>
     <p class="mt-1 text-sm text-slate-500">Manage your membership, payments and profile.</p>
 
+    <ul class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        @foreach ([
+            [$openInvoices->isNotEmpty() ? 'Pay dues ('.$openInvoices->count().')' : 'Invoices', 'credit-card', route('member.invoices.index'), $openInvoices->isNotEmpty() ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600'],
+            ['Share research', 'file-up', route('member.contributions.create'), 'bg-violet-100 text-violet-700'],
+            ['Knowledge hub', 'book-open', route('knowledge.index'), 'bg-sky-100 text-sky-700'],
+            [$user->telegram_chat_id ? 'Notifications' : 'Get Telegram alerts', $user->telegram_chat_id ? 'bell' : 'send', route('member.notifications.settings'), 'bg-leaf-100 text-leaf-700'],
+        ] as [$label, $ic, $url, $tone])
+            <li><a href="{{ $url }}" class="card flex h-full items-center gap-3 p-3 hover:shadow-md">
+                <span class="flex h-10 w-10 flex-none items-center justify-center rounded-xl {{ $tone }}"><x-icon :name="$ic" /></span>
+                <span class="text-sm font-bold text-slate-900">{{ $label }}</span>
+            </a></li>
+        @endforeach
+    </ul>
+
     <div class="mt-6 grid gap-6 xl:grid-cols-3">
         <section class="card p-6 xl:col-span-2" aria-labelledby="ms-h">
             <div class="flex flex-wrap items-start justify-between gap-3">
@@ -19,8 +33,8 @@
                 </div>
                 <div class="flex flex-wrap gap-2">
                     @if ($membership && $membership->status === 'active' && $user->profile?->member_no)
-                        <a href="{{ route('member.card') }}" class="btn-secondary btn-sm">Member card</a>
-                        <a href="{{ route('member.certificate') }}" class="btn-secondary btn-sm">Certificate</a>
+                        <a href="{{ route('member.card') }}" class="btn-secondary btn-sm"><x-icon name="id-card" class="h-4 w-4" />Member card</a>
+                        <a href="{{ route('member.certificate') }}" class="btn-secondary btn-sm"><x-icon name="award" class="h-4 w-4" />Certificate</a>
                     @endif
                     @if ($canRenew)
                         <form method="POST" action="{{ route('member.renew') }}">@csrf<button class="btn-accent btn-sm">Renew membership</button></form>

@@ -13,13 +13,18 @@ class Event extends Model
 
     public const TYPES = ['conference' => 'Conference', 'workshop' => 'Workshop', 'webinar' => 'Webinar', 'meeting' => 'Meeting'];
 
-    protected $fillable = ['type', 'title', 'summary', 'body', 'starts_at', 'ends_at', 'location', 'is_online', 'registration_url', 'cover_media_id'];
+    protected $fillable = ['type', 'title', 'summary', 'body', 'starts_at', 'ends_at', 'location', 'is_online', 'registration_url', 'cover_media_id', 'notified_at'];
 
-    protected $casts = ['starts_at' => 'datetime', 'ends_at' => 'datetime', 'is_online' => 'boolean'];
+    protected $casts = ['starts_at' => 'datetime', 'ends_at' => 'datetime', 'is_online' => 'boolean', 'notified_at' => 'datetime'];
 
     public function cover(): BelongsTo
     {
         return $this->belongsTo(Media::class, 'cover_media_id');
+    }
+
+    public function people(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Person::class)->where('is_visible', true)->orderBy('sort_order');
     }
 
     public function isPast(): bool
