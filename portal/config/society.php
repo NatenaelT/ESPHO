@@ -17,6 +17,9 @@ return [
         'address' => env('SOCIETY_ADDRESS'),
     ],
     'timezone' => 'Africa/Addis_Ababa',
+
+    // Require two-factor sign-in for staff roles. Off for now at the society's request; set MFA_REQUIRED=true to enforce.
+    'mfa_required' => (bool) env('MFA_REQUIRED', false),
     'currency' => 'ETB',
     'locales' => ['en' => 'English', 'am' => 'አማርኛ'],
 
@@ -109,6 +112,7 @@ return [
         'Content' => [
             'content.edit' => 'Write and edit pages, news, events, resources',
             'content.publish' => 'Publish, schedule and unpublish content',
+            'knowledge.review' => 'Review members\' research, publication and grant submissions for the knowledge hub',
         ],
         'Administration' => [
             'messages.view' => 'Read contact-form messages',
@@ -148,5 +152,6 @@ return [
         'audit.view' => ['society_admin'],
         'system.health' => ['system_admin', 'society_admin'],
         'analytics.view' => ['society_admin', 'publisher', 'content_editor'],
+        'knowledge.review' => ['society_admin', 'publisher', 'content_editor'],
     ],
 ];

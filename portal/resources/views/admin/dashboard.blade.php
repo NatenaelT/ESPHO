@@ -1,7 +1,7 @@
 <x-layouts.admin title="Dashboard">
     @isset($membershipCounts)
         <h2 class="text-sm font-semibold tracking-wide text-slate-500 uppercase">Membership</h2>
-        <div class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="mt-3 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <x-stat label="Active members" :value="number_format($membershipCounts['active'] ?? 0)" tone="leaf" :href="route('admin.members.index', ['status' => 'active'])" />
             <x-stat label="Pending (awaiting payment)" :value="number_format($membershipCounts['pending'] ?? 0)" tone="amber" :href="route('admin.members.index', ['status' => 'pending'])" />
             <x-stat label="Expired" :value="number_format($membershipCounts['expired'] ?? 0)" tone="rose" :href="route('admin.members.index', ['status' => 'expired'])" />
@@ -32,7 +32,7 @@
 
     @isset($openInvoices)
         <h2 class="mt-8 text-sm font-semibold tracking-wide text-slate-500 uppercase">Finance</h2>
-        <div class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="mt-3 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <x-stat label="Collected this month" :value="money($collectedMonth)" tone="leaf" :href="route('admin.finance.dashboard')" />
             <x-stat label="Open invoices" :value="number_format($openInvoices)" :hint="money($openInvoicesTotal).' outstanding'" :href="route('admin.finance.invoices', ['status' => 'open'])" />
             <x-stat label="Transfers / waivers to process" :value="number_format($manualPending)" tone="amber" :href="route('admin.finance.manual')" />

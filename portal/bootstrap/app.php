@@ -19,7 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [SetLocale::class, SecurityHeaders::class, EnsureAccountActive::class, \App\Http\Middleware\TrackVisit::class]);
         $middleware->alias(['mfa' => EnsureMfa::class]);
         // Only the gateway webhook is exempt from CSRF; it is authenticated by HMAC signature.
-        $middleware->validateCsrfTokens(except: ['webhooks/chapa']);
+        $middleware->validateCsrfTokens(except: ['webhooks/chapa', 'webhooks/telegram']);
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('member.dashboard'));
         $middleware->trustProxies(at: '*');

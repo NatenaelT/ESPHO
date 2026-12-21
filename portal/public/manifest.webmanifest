@@ -1,0 +1,25 @@
+{
+  "name": "ESPHO – Ethiopian Society of Pediatric Hematology and Oncology",
+  "short_name": "ESPHO",
+  "description": "Membership, knowledge hub, events and news of the Ethiopian Society of Pediatric Hematology and Oncology.",
+  "id": "/",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
+  "theme_color": "#151e4a",
+  "lang": "en",
+  "categories": ["medical", "education", "health"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "My account", "url": "/account", "icons": [{ "src": "/icons/icon-96.png", "sizes": "96x96" }] },
+    { "name": "Knowledge hub", "url": "/knowledge-hub", "icons": [{ "src": "/icons/icon-96.png", "sizes": "96x96" }] },
+    { "name": "Events", "url": "/events", "icons": [{ "src": "/icons/icon-96.png", "sizes": "96x96" }] },
+    { "name": "Pay dues", "url": "/account/invoices", "icons": [{ "src": "/icons/icon-96.png", "sizes": "96x96" }] }
+  ]
+}

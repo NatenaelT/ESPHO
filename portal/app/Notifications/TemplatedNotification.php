@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\NotificationTemplate;
+use App\Notifications\Channels\TelegramChannel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -20,6 +21,7 @@ class TemplatedNotification extends Notification implements ShouldQueue
         public array $vars = [],
         public ?string $actionUrl = null,
         public ?string $actionText = null,
+        public string $topic = 'account',
     ) {}
 
     private function template(): NotificationTemplate
@@ -32,7 +34,15 @@ class TemplatedNotification extends Notification implements ShouldQueue
     {
         $t = $this->template();
 
-        return array_values(array_filter([$t->send_email ? 'mail' : null, $t->send_in_app ? 'database' : null]));
+        // Account notices (decisions, invoices, receipts, reminders) always go by email when the template says so;
+        // members choose whether they also arrive in the portal and on Telegram.
+        $wants = fn (string $channel) => ! method_exists($notifiable, 'wantsNotification') || $notifiable->wantsNotification($this->topic, $channel);
+
+        return array_values(array_filter([
+            $t->send_email && ($this->topic === 'account' || $wants('email')) ? 'mail' : null,
+            $t->send_in_app ? 'database' : null,
+            $wants('telegram') ? TelegramChannel::class : null,
+        ]));
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -49,6 +59,14 @@ class TemplatedNotification extends Notification implements ShouldQueue
         }
 
         return $mail->salutation(config('society.short_name'));
+    }
+
+    public function toTelegram(object $notifiable): array
+    {
+        $t = $this->template();
+        $body = trim(preg_replace("/\n{3,}/", "\n\n", $t->render($t->body, $this->vars)));
+
+        return [$t->render($t->subject, $this->vars).($body !== '' ? "\n\n".$body : ''), $this->actionUrl, $this->actionText ?? 'Open portal'];
     }
 
     public function toArray(object $notifiable): array

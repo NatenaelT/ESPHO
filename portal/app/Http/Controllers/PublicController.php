@@ -21,17 +21,58 @@ class PublicController extends Controller
 {
     public function home(Request $request)
     {
+        $user = $request->user();
+        $upcoming = Event::live()->locale()->visibleTo($user)->where(fn ($w) => $w->where('starts_at', '>=', now()->startOfDay())->orWhere('ends_at', '>=', now()))->orderBy('starts_at')->take(3)->with('cover')->get();
+
         return view('public.home', [
             'mission' => Page::live()->locale()->where('slug', 'mission')->first(),
-            'posts' => Post::live()->locale()->visibleTo($request->user())->latest('published_at')->take(3)->get(),
-            'events' => Event::live()->locale()->visibleTo($request->user())->where('starts_at', '>=', now()->startOfDay())->orderBy('starts_at')->take(3)->get(),
-            'resources' => Resource::live()->locale()->visibleTo($request->user())->latest('published_at')->take(4)->get(),
-            'partners' => Partner::where('is_approved', true)->orderBy('sort_order')->with('logo')->get(),
+            'vision' => Page::live()->locale()->where('slug', 'vision')->first(),
+            'posts' => Post::live()->locale()->visibleTo($user)->with('cover')->latest('published_at')->take(3)->get(),
+            'events' => $upcoming,
+            'featured' => $upcoming->first() ?? Event::live()->locale()->visibleTo($user)->with('cover')->orderByDesc('starts_at')->first(),
+            'resources' => Resource::live()->locale()->visibleTo($user)->latest('published_at')->take(3)->get(),
+            'contributions' => \App\Models\Contribution::published()->visibleTo($user)->with('user.profile')->latest('published_at')->take(3)->get(),
+            'leaders' => \App\Models\Person::with('photo')->where('group', 'executive')->where('is_visible', true)->orderBy('sort_order')->take(8)->get(),
+            'gallery' => \App\Models\GalleryItem::with('media')->where('is_visible', true)->orderBy('sort_order')->take(6)->get(),
+            'partners' => Partner::where('is_approved', true)->where('kind', 'partner')->orderBy('sort_order')->with('logo')->get(),
+            'stats' => self::stats(),
             'hero' => [
                 'title' => Setting::get('home.hero_title', config('society.name')),
                 'text' => Setting::get('home.hero_text', config('society.tagline')),
+                'image' => \App\Models\GalleryItem::with('media')->where('is_visible', true)->where('category', 'care')->orderBy('sort_order')->first()?->media,
             ],
         ]);
+    }
+
+    /** "value | label" lines from Settings. */
+    public static function stats(): array
+    {
+        return collect(preg_split('/\R/', (string) Setting::get('home.stats', '')))
+            ->map(fn ($l) => array_map('trim', explode('|', $l, 2)))
+            ->filter(fn ($p) => count($p) === 2 && $p[0] !== '' && $p[1] !== '')
+            ->take(4)->values()->all();
+    }
+
+    public function leadership()
+    {
+        return view('public.leadership', [
+            'people' => \App\Models\Person::with('photo')->where('group', 'executive')->where('is_visible', true)->orderBy('sort_order')->get(),
+        ]);
+    }
+
+    public function gallery(Request $request)
+    {
+        $cat = array_key_exists((string) $request->query('c'), \App\Models\GalleryItem::CATEGORIES) ? $request->query('c') : null;
+
+        return view('public.gallery', [
+            'items' => \App\Models\GalleryItem::with('media')->where('is_visible', true)->when($cat, fn ($q) => $q->where('category', $cat))->orderBy('sort_order')->get(),
+            'cat' => $cat,
+        ]);
+    }
+
+    public function offline()
+    {
+        return view('public.offline');
     }
 
     public function page(Request $request, string $slug)
@@ -79,7 +120,7 @@ class PublicController extends Controller
             'title' => 'Programs & partners',
             'intro' => Page::live()->locale()->where('slug', 'programs')->first(),
             'pages' => $this->sectionPages('programs', $request)->where('slug', '!=', 'programs'),
-            'partners' => Partner::where('is_approved', true)->orderBy('sort_order')->with('logo')->get(),
+            'partners' => Partner::where('is_approved', true)->where('kind', 'partner')->orderBy('sort_order')->with('logo')->get(),
         ]);
     }
 
@@ -119,7 +160,8 @@ class PublicController extends Controller
         $event = Event::live()->locale()->where('slug', $slug)->firstOrFail();
         $this->guardMembersOnly($request, $event->visibility);
 
-        return view('public.event', ['event' => $event]);
+        return view('public.event', ['event' => $event->load('cover'), 'guests' => $event->people()->with('photo')->where('group', 'guest')->get(), 'speakers' => $event->people()->with('photo')->where('group', 'speaker')->get(),
+            'sponsors' => $event->slug === 'espho-inauguration-2026' ? Partner::where('is_approved', true)->where('kind', 'sponsor')->orderBy('sort_order')->with('logo')->get() : collect()]);
     }
 
     public function resources()
@@ -203,11 +245,12 @@ class PublicController extends Controller
 
     public function sitemap()
     {
-        $urls = collect([route('home'), route('about'), route('membership'), route('news.index'), route('events.index'), route('resources.index'), route('programs'), route('contact')]);
+        $urls = collect([route('home'), route('about'), route('membership'), route('news.index'), route('events.index'), route('resources.index'), route('programs'), route('contact'), route('leadership'), route('gallery'), route('knowledge.index')]);
         Page::live()->where('visibility', 'public')->get(['slug', 'updated_at'])->each(fn ($p) => $urls->push(route('page', $p->slug)));
         Post::live()->where('visibility', 'public')->get(['slug'])->each(fn ($p) => $urls->push(route('news.show', $p->slug)));
         Event::live()->where('visibility', 'public')->get(['slug'])->each(fn ($p) => $urls->push(route('events.show', $p->slug)));
         Resource::live()->where('visibility', 'public')->get(['slug'])->each(fn ($p) => $urls->push(route('resources.show', $p->slug)));
+        \App\Models\Contribution::published()->where('visibility', 'public')->get(['slug'])->each(fn ($c) => $urls->push(route('knowledge.show', $c->slug)));
 
         return response()->view('public.sitemap', ['urls' => $urls->unique()], 200)->header('Content-Type', 'application/xml');
     }

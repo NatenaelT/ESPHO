@@ -39,6 +39,8 @@ return [
     'telegram' => [
         'bot_token' => env('TELEGRAM_BOT_TOKEN'),
         'channel' => env('TELEGRAM_CHANNEL'), // e.g. @espho_ethiopia or -100123456789
+        'bot_username' => env('TELEGRAM_BOT_USERNAME'), // without @, used for "Connect Telegram" links
+        'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'), // random string; Telegram echoes it in a header
     ],
     'facebook' => [
         'page_id' => env('FACEBOOK_PAGE_ID'),

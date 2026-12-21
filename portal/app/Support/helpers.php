@@ -49,3 +49,20 @@ if (! function_exists('status_badge')) {
         return "<span class=\"inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium {$cls}\">{$label}</span>";
     }
 }
+
+if (! function_exists('society_contact')) {
+    /** Contact details: editable in Settings, falling back to the .env values. */
+    function society_contact(string $key): ?string
+    {
+        $v = \App\Models\Setting::get('contact.'.$key);
+
+        return is_string($v) && trim($v) !== '' ? $v : config('society.contact.'.$key);
+    }
+}
+
+if (! function_exists('icon')) {
+    function icon(string $name, string $class = 'h-5 w-5'): \Illuminate\Support\HtmlString
+    {
+        return new \Illuminate\Support\HtmlString(\App\Support\Icons::svg($name, $class));
+    }
+}

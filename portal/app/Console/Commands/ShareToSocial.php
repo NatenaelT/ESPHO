@@ -28,8 +28,8 @@ class ShareToSocial extends Command
             return self::SUCCESS;
         }
 
-        $items = collect([Post::class, Event::class])->flatMap(fn ($m) => $m::live()->where('visibility', 'public')
-            ->whereNull('shared_at')->whereNotNull('publisher_id')->where(fn ($q) => $q->whereNull('published_at')->orWhere('published_at', '>=', now()->subDays(2)))
+        $items = collect([Post::class, Event::class])->flatMap(fn (string $m) => $m::live()->where('visibility', 'public')
+            ->whereNull('shared_at')->whereNotNull('publisher_id')->when($m === Post::class, fn ($q) => $q->whereNull('source'))->where(fn ($q) => $q->whereNull('published_at')->orWhere('published_at', '>=', now()->subDays(2)))
             ->where('created_at', '>=', now()->subDays(2))->limit(10)->get());
 
         foreach ($items as $item) {

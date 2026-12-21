@@ -12,7 +12,7 @@
             <p class="mt-6 text-sm text-slate-600">Member number <span class="font-mono font-semibold">{{ $profile->member_no }}</span> · valid until {{ local_date($membership->ends_on, 'j F Y') }}</p>
             <div class="mt-12 flex flex-wrap items-end justify-between gap-6 text-left text-sm">
                 <div><div class="w-48 border-t border-slate-400 pt-1">{{ \App\Models\Setting::get('membership.certificate_signatory', 'Authorised signatory') }}</div></div>
-                <div class="text-right text-xs text-slate-500">Verify at<br><span class="font-mono">{{ route('verify.member', $membership->verification_token) }}</span></div>
+                <div class="min-w-0 max-w-full text-right text-xs text-slate-500">Verify at<br><span class="font-mono break-all">{{ route('verify.member', $membership->verification_token) }}</span></div>
             </div>
         </div>
     </div>

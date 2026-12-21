@@ -16,6 +16,9 @@ Schedule::command('memberships:send-reminders')->dailyAt('06:00')->timezone('Afr
 Schedule::command('memberships:expire')->dailyAt('00:15')->timezone('Africa/Addis_Ababa')->withoutOverlapping();
 Schedule::command('content:publish-scheduled')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('social:share-due')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('social:import-facebook --limit=25')->hourly()->withoutOverlapping()
+    ->when(fn () => config('services.facebook.page_id') && config('services.facebook.page_token'));
+Schedule::command('notify:new-content')->everyTenMinutes()->withoutOverlapping();
 Schedule::command('queue:prune-failed --hours=720')->daily();
 Schedule::command('auth:clear-resets')->daily();
 Schedule::command('society:backup')->dailyAt('02:30')->timezone('Africa/Addis_Ababa')->withoutOverlapping();

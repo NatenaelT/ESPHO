@@ -13,7 +13,9 @@ class Post extends Model
 
     public const TYPES = ['news' => 'News', 'announcement' => 'Announcement'];
 
-    protected $fillable = ['type', 'title', 'excerpt', 'body', 'cover_media_id'];
+    protected $casts = ['notified_at' => 'datetime'];
+
+    protected $fillable = ['type', 'title', 'excerpt', 'body', 'cover_media_id', 'source', 'external_id', 'external_url', 'notified_at'];
 
     public function cover(): BelongsTo
     {

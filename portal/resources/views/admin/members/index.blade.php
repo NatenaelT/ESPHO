@@ -1,5 +1,5 @@
 <x-layouts.admin title="Members">
-    <form method="GET" class="card mb-4 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[1fr_160px_180px_180px_160px_auto] lg:items-end">
+    <form method="GET" class="card mb-4 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[1fr_150px_170px_170px_160px_auto] lg:items-end">
         <x-field name="q" label="Search" :value="request('q')" placeholder="Name, email, member no., institution" />
         <x-select name="status" label="Status" :options="['none' => 'No membership'] + array_combine(\App\Models\Membership::STATUSES, array_map('ucfirst', \App\Models\Membership::STATUSES))" :value="request('status')" placeholder="All" />
         <x-select name="category" label="Category" :options="$categories->pluck('name', 'id')->all()" :value="request('category')" placeholder="All" />

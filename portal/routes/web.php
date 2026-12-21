@@ -21,6 +21,9 @@ Route::controller(PublicController::class)->group(function () {
     Route::get('/resources/{slug}', 'resource')->name('resources.show');
     Route::get('/resources/{resource}/download', 'download')->name('resources.download')->middleware('signed');
     Route::get('/programs', 'programs')->name('programs');
+    Route::get('/leadership', 'leadership')->name('leadership');
+    Route::get('/gallery', 'gallery')->name('gallery');
+    Route::get('/offline', 'offline')->name('offline');
     Route::get('/contact', 'contact')->name('contact');
     Route::post('/contact', 'sendContact')->name('contact.send')->middleware('throttle:forms');
     Route::get('/verify/{token}', 'verifyMember')->name('verify.member')->middleware('throttle:30,1');
@@ -29,6 +32,10 @@ Route::controller(PublicController::class)->group(function () {
     Route::get('/robots.txt', 'robots');
     Route::get('/p/{slug}', 'page')->name('page');
 });
+
+Route::get('/knowledge-hub', [\App\Http\Controllers\KnowledgeController::class, 'index'])->name('knowledge.index');
+Route::get('/knowledge-hub/{slug}', [\App\Http\Controllers\KnowledgeController::class, 'show'])->name('knowledge.show');
+Route::get('/knowledge-hub/{slug}/file', [\App\Http\Controllers\KnowledgeController::class, 'download'])->name('knowledge.download')->middleware('throttle:30,1');
 
 /* ---------------- Authentication ---------------- */
 Route::middleware('guest')->controller(AuthController::class)->group(function () {
@@ -58,6 +65,7 @@ Route::middleware('auth')->group(function () {
 /* ---------------- Payments ---------------- */
 Route::get('/payments/return/{reference}', [PaymentController::class, 'return'])->name('payments.return')->middleware('auth');
 Route::post('/webhooks/chapa', [PaymentController::class, 'webhook'])->name('webhooks.chapa')->middleware('throttle:webhooks');
+Route::post('/webhooks/telegram', \App\Http\Controllers\TelegramWebhookController::class)->name('webhooks.telegram')->middleware('throttle:webhooks');
 Route::get('/payments/fake/{ref}', [PaymentController::class, 'fakeCheckout'])->name('payments.fake.checkout')->middleware('auth');
 Route::post('/payments/fake/{ref}', [PaymentController::class, 'fakeComplete'])->name('payments.fake.complete')->middleware('auth');
 
@@ -87,6 +95,18 @@ Route::middleware(['auth', 'verified'])->prefix('account')->name('member.')->gro
     Route::get('/directory', [Member\DashboardController::class, 'directory'])->name('directory');
     Route::get('/notifications', [Member\DashboardController::class, 'notifications'])->name('notifications');
     Route::post('/notifications/read', [Member\DashboardController::class, 'markRead'])->name('notifications.read');
+    Route::get('/notifications/settings', [Member\NotificationSettingsController::class, 'edit'])->name('notifications.settings');
+    Route::put('/notifications/settings', [Member\NotificationSettingsController::class, 'update'])->name('notifications.settings.update');
+    Route::post('/telegram/link', [Member\NotificationSettingsController::class, 'linkTelegram'])->name('telegram.link');
+    Route::post('/telegram/test', [Member\NotificationSettingsController::class, 'testTelegram'])->name('telegram.test')->middleware('throttle:6,1');
+    Route::delete('/telegram', [Member\NotificationSettingsController::class, 'unlinkTelegram'])->name('telegram.unlink');
+
+    Route::get('/contributions', [Member\ContributionController::class, 'index'])->name('contributions.index');
+    Route::get('/contributions/new', [Member\ContributionController::class, 'create'])->name('contributions.create');
+    Route::post('/contributions', [Member\ContributionController::class, 'store'])->name('contributions.store');
+    Route::get('/contributions/{contribution}/edit', [Member\ContributionController::class, 'edit'])->name('contributions.edit');
+    Route::put('/contributions/{contribution}', [Member\ContributionController::class, 'update'])->name('contributions.update');
+    Route::delete('/contributions/{contribution}', [Member\ContributionController::class, 'destroy'])->name('contributions.destroy');
     Route::get('/support', [Member\DashboardController::class, 'support'])->name('support');
     Route::post('/support', [Member\DashboardController::class, 'sendSupport'])->name('support.send')->middleware('throttle:forms');
     Route::get('/privacy', [Member\PrivacyController::class, 'index'])->name('privacy');
@@ -102,6 +122,12 @@ Route::middleware(['auth', 'verified', 'can:admin.access', 'mfa'])->prefix('admi
         Route::get('/applications', 'index')->name('applications.index');
         Route::get('/applications/{application}', 'show')->name('applications.show');
         Route::post('/applications/{application}/decide', 'decide')->name('applications.decide');
+    });
+    Route::middleware('can:knowledge.review')->controller(Admin\ContributionController::class)->group(function () {
+        Route::get('/contributions', 'index')->name('contributions.index');
+        Route::get('/contributions/{contribution}', 'show')->name('contributions.show');
+        Route::get('/contributions/{contribution}/file', 'file')->name('contributions.file');
+        Route::post('/contributions/{contribution}/decide', 'decide')->name('contributions.decide');
     });
     Route::get('/documents/{document}', [Admin\ApplicationController::class, 'document'])->name('documents.show')->middleware('can:documents.view');
 
@@ -167,6 +193,16 @@ Route::middleware(['auth', 'verified', 'can:admin.access', 'mfa'])->prefix('admi
         Route::post('/partners', [Admin\PartnerController::class, 'store'])->name('partners.store');
         Route::put('/partners/{partner}', [Admin\PartnerController::class, 'update'])->name('partners.update')->middleware('can:content.publish');
         Route::delete('/partners/{partner}', [Admin\PartnerController::class, 'destroy'])->name('partners.destroy')->middleware('can:content.publish');
+        Route::get('/people', [Admin\PeopleController::class, 'index'])->name('people.index');
+        Route::post('/people', [Admin\PeopleController::class, 'store'])->name('people.store');
+        Route::get('/people/{person}', [Admin\PeopleController::class, 'edit'])->name('people.edit');
+        Route::put('/people/{person}', [Admin\PeopleController::class, 'update'])->name('people.update');
+        Route::delete('/people/{person}', [Admin\PeopleController::class, 'destroy'])->name('people.destroy')->middleware('can:content.publish');
+        Route::get('/gallery', [Admin\GalleryController::class, 'index'])->name('gallery.index');
+        Route::post('/gallery', [Admin\GalleryController::class, 'store'])->name('gallery.store');
+        Route::put('/gallery/{item}', [Admin\GalleryController::class, 'update'])->name('gallery.update');
+        Route::delete('/gallery/{item}', [Admin\GalleryController::class, 'destroy'])->name('gallery.destroy')->middleware('can:content.publish');
+        Route::post('/social/facebook-import', [Admin\GalleryController::class, 'facebookImport'])->name('social.facebook-import')->middleware(['can:content.publish', 'throttle:3,1']);
     });
 
     Route::middleware('can:messages.view')->group(function () {

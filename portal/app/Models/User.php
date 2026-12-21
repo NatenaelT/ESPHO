@@ -18,7 +18,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     protected $attributes = ['account_state' => 'active', 'locale' => 'en'];
 
-    protected $hidden = ['password', 'remember_token', 'mfa_secret', 'mfa_recovery_codes'];
+    protected $hidden = ['password', 'remember_token', 'mfa_secret', 'mfa_recovery_codes', 'telegram_link_token'];
 
     protected function casts(): array
     {
@@ -31,6 +31,9 @@ class User extends Authenticatable implements MustVerifyEmail
             'terms_accepted_at' => 'datetime',
             'privacy_accepted_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'notification_prefs' => 'array',
+            'telegram_linked_at' => 'datetime',
+            'telegram_link_expires_at' => 'datetime',
         ];
     }
 
@@ -74,6 +77,38 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(Receipt::class);
     }
 
+    public function contributions(): HasMany
+    {
+        return $this->hasMany(Contribution::class);
+    }
+
+    /** Notification topics => channels. Defaults: everything in-app and email; Telegram once linked. */
+    public const NOTIFY_TOPICS = [
+        'account' => ['Membership, payments and renewals', 'Application decisions, invoices, receipts and renewal reminders', 'id-card'],
+        'news' => ['News & announcements', 'New society news and announcements', 'newspaper'],
+        'events' => ['Events', 'New conferences, workshops and webinars', 'calendar-days'],
+        'knowledge' => ['Knowledge hub', 'New guidelines, resources and members\' publications, and reviews of your submissions', 'book-open'],
+    ];
+
+    public const NOTIFY_CHANNELS = ['in_app' => 'In the portal', 'email' => 'Email', 'telegram' => 'Telegram'];
+
+    public function wantsNotification(string $topic, string $channel): bool
+    {
+        $prefs = $this->notification_prefs ?? [];
+        if ($channel === 'telegram' && ! $this->telegram_chat_id) {
+            return false;
+        }
+        $default = $channel !== 'email' || $topic === 'account';
+
+        return (bool) ($prefs[$topic][$channel] ?? $default);
+    }
+
+    /** Reserved test domains (demo accounts) never receive bulk mail. */
+    public function hasDeliverableEmail(): bool
+    {
+        return ! preg_match('/\.(test|example|invalid|localhost)$/i', (string) $this->email) && ! str_ends_with(strtolower((string) $this->email), '@example.com');
+    }
+
     public function hasRole(string ...$slugs): bool
     {
         return $this->roleSlugs()->intersect($slugs)->isNotEmpty();
@@ -108,7 +143,8 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function requiresMfa(): bool
     {
-        return $this->roles->contains(fn ($r) => $r->requires_mfa);
+        // Two-factor sign-in can be switched off site-wide (MFA_REQUIRED=false in .env).
+        return (bool) config('society.mfa_required') && $this->roles->contains(fn ($r) => $r->requires_mfa);
     }
 
     public function hasMfa(): bool
