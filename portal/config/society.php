@@ -74,6 +74,17 @@ return [
     | a Gate ability checked on protected actions. The super administrator role
     | always has every permission.
     */
+    // Who a membership category is for. Shapes the application form and the public membership page.
+    'member_types' => [
+        'individual' => ['label' => 'Professionals', 'intro' => 'For doctors, nurses and other health professionals and trainees working with children with blood disorders and cancer.'],
+        'organization' => ['label' => 'Organizations', 'intro' => 'For hospitals, universities, NGOs, government bodies and companies that support the society\'s mission.'],
+        'supporter' => ['label' => 'Supporters', 'intro' => 'For parents, survivors, volunteers and anyone who wants to support children with cancer and blood disorders.'],
+    ],
+    'organization_types' => [
+        'hospital' => 'Hospital or health facility', 'university' => 'University or training institution', 'ngo' => 'NGO or foundation',
+        'government' => 'Government body', 'company' => 'Company (pharma, diagnostics, other)', 'other' => 'Other',
+    ],
+
     'permissions' => [
         'General' => [
             'admin.access' => 'Open the staff admin area',

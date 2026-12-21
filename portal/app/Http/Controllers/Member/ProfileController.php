@@ -28,6 +28,11 @@ class ProfileController extends Controller
             'license_number' => ['nullable', 'string', 'max:80'],
             'directory_opt_in' => ['boolean'],
             'communications_opt_in' => ['boolean'],
+            'organization_name' => ['nullable', 'string', 'max:190'],
+            'organization_type' => ['nullable', Rule::in(array_keys(config('society.organization_types')))],
+            'organization_registration_no' => ['nullable', 'string', 'max:80'],
+            'organization_website' => ['nullable', 'url:https,http', 'max:190'],
+            'contact_role' => ['nullable', 'string', 'max:120'],
         ];
     }
 

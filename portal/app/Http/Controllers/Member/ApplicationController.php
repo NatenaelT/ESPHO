@@ -52,6 +52,13 @@ class ApplicationController extends Controller
             'consent' => ['accepted'],
         ], ['consent.accepted' => 'Please confirm that the information is accurate and consent to its processing for membership.']);
 
+        $category = \App\Models\MembershipCategory::find($data['membership_category_id']);
+        if ($category?->isOrganization()) {
+            $request->validate(['organization_name' => ['required'], 'organization_type' => ['required']], [
+                'organization_name.required' => 'Enter the organization\'s name.', 'organization_type.required' => 'Choose the type of organization.',
+            ]);
+        }
+
         $application = $this->current($request);
         if ($application && ! $application->isEditable() && $application->state !== 'rejected') {
             return back()->withErrors(['application' => 'Your application is under review and cannot be changed.']);

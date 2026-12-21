@@ -98,4 +98,28 @@ class RolesAndDemoTest extends TestCase
         $this->assertSame('closed', $admin->fresh()->account_state);
         $this->assertSame(0, \App\Models\Post::where('title', 'like', 'Sample %')->where('status', 'published')->count());
     }
+
+    public function test_organization_applicants_must_give_organization_details(): void
+    {
+        $org = $this->category(1000000, [], ['name' => 'Institutional', 'member_type' => 'organization', 'representatives' => 5]);
+        $user = $this->memberWithProfile();
+        $base = ['membership_category_id' => $org->id, 'first_name' => 'A', 'last_name' => 'B', 'consent' => '1', 'action' => 'save'];
+        $this->actingAs($user)->post(route('member.application.save'), $base)->assertSessionHasErrors(['organization_name', 'organization_type']);
+        $this->post(route('member.application.save'), $base + ['organization_name' => 'Tikur Anbessa Hospital', 'organization_type' => 'hospital'])->assertSessionHasNoErrors();
+        $this->assertSame('Tikur Anbessa Hospital', $user->fresh()->profile->organization_name);
+    }
+
+    public function test_membership_page_groups_professionals_organizations_supporters(): void
+    {
+        $this->category(150000, [], ['name' => 'Full', 'member_type' => 'individual', 'voting_rights' => true]);
+        $this->category(1000000, [], ['name' => 'Institutional', 'member_type' => 'organization', 'representatives' => 5]);
+        $this->category(20000, [], ['name' => 'Friend', 'member_type' => 'supporter']);
+        $this->get(route('membership'))->assertOk()->assertSeeInOrder(['Professionals', 'Organizations', 'Supporters'])->assertSee('5 named representatives')->assertSee('Voting');
+    }
+
+    public function test_members_only_link_shows_friendly_teaser(): void
+    {
+        $post = \App\Models\Post::forceCreate(['slug' => 'secret', 'locale' => 'en', 'title' => 'Members news', 'type' => 'news', 'body' => 'hidden body', 'status' => 'published', 'visibility' => 'members', 'published_at' => now()->subHour()]);
+        $this->get(route('news.show', $post->slug))->assertForbidden()->assertSee('This is for members')->assertDontSee('hidden body');
+    }
 }

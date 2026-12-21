@@ -4,11 +4,15 @@
             @csrf @method('PUT')
             <h2 class="font-semibold text-slate-900">Category details</h2>
             <div class="grid gap-4 sm:grid-cols-2"><x-field name="name" label="Name" :value="$category->name" required /><x-field name="slug" label="Slug" :value="$category->slug" required /></div>
+            <x-select name="member_type" label="Who it's for" :options="collect(config('society.member_types'))->map(fn ($t) => $t['label'])->all()" :value="$category->member_type" />
             <x-field name="description" type="textarea" label="Short description" :value="$category->description" rows="2" />
             <x-field name="eligibility" type="textarea" label="Eligibility (Markdown)" :value="$category->eligibility" />
             <x-field name="benefits" type="textarea" label="Benefits (Markdown)" :value="$category->benefits" />
             <x-field name="sort_order" type="number" label="Sort order" :value="$category->sort_order" />
             <x-checkbox name="requires_documents" label="Requires supporting documents" :checked="$category->requires_documents" />
+            <x-checkbox name="voting_rights" label="Members in this category can vote and stand for office" :checked="$category->voting_rights" />
+            <x-field name="verification_note" label="What we verify" :value="$category->verification_note" help="E.g. medical license, letter from programme director, organization registration certificate." />
+            <x-field name="representatives" type="number" label="Named representatives (organizations only)" :value="$category->representatives" help="How many staff of the organization get member access." />
             <x-checkbox name="is_active" label="Open for applications" :checked="$category->is_active" />
             <button class="btn-primary">Save</button>
         </form>

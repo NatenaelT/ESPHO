@@ -13,6 +13,7 @@ class MemberProfile extends Model
     protected $fillable = [
         'title', 'first_name', 'middle_name', 'last_name', 'phone', 'region', 'city', 'institution',
         'profession', 'specialty', 'license_number', 'directory_opt_in', 'communications_opt_in', 'consent_at',
+        'organization_name', 'organization_type', 'organization_registration_no', 'organization_website', 'contact_role',
     ];
 
     protected $casts = [

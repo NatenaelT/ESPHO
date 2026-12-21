@@ -8,7 +8,7 @@
     <x-select name="region" label="Region" :options="array_combine(config('society.regions'), config('society.regions'))" :value="$profile?->region" placeholder="Select region" />
     <x-field name="city" label="City / town" :value="$profile?->city" autocomplete="address-level2" />
 </fieldset>
-<fieldset class="grid gap-5 border-t border-slate-100 pt-5 sm:grid-cols-2 lg:grid-cols-3">
+<fieldset class="grid gap-5 border-t border-slate-100 pt-5 sm:grid-cols-2 lg:grid-cols-3" x-show="typeof type === 'undefined' || type !== 'supporter'">
     <legend class="mb-2 pt-5 text-lg font-semibold text-slate-900">Professional details</legend>
     <x-field name="institution" label="Institution / workplace" :value="$profile?->institution" autocomplete="organization" />
     <x-field name="profession" label="Profession" :value="$profile?->profession" placeholder="e.g. Physician, Nurse" />

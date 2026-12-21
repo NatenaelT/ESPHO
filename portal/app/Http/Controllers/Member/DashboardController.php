@@ -22,6 +22,11 @@ class DashboardController extends Controller
             'receipts' => $user->receipts()->with('invoice')->latest('issued_at')->take(5)->get(),
             'canRenew' => $user->membership && $service->canRenewNow($user->membership),
             'notifications' => $user->unreadNotifications()->take(5)->get(),
+            'memberContent' => $user->membership?->isActive() || $user->isStaff() ? collect()
+                ->concat(\App\Models\Post::live()->locale()->where('visibility', 'members')->latest('published_at')->take(4)->get()->map(fn ($p) => ['type' => 'News', 'title' => $p->title, 'url' => route('news.show', $p->slug), 'date' => $p->published_at]))
+                ->concat(\App\Models\Event::live()->locale()->where('visibility', 'members')->where('starts_at', '>=', now()->startOfDay())->orderBy('starts_at')->take(3)->get()->map(fn ($e) => ['type' => 'Event', 'title' => $e->title, 'url' => route('events.show', $e->slug), 'date' => $e->starts_at]))
+                ->concat(\App\Models\Resource::live()->locale()->where('visibility', 'members')->latest('published_at')->take(4)->get()->map(fn ($r) => ['type' => 'Resource', 'title' => $r->title, 'url' => route('resources.show', $r->slug), 'date' => $r->published_at]))
+                : null,
         ]);
     }
 

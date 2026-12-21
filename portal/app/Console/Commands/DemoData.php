@@ -21,7 +21,7 @@ use Illuminate\Support\Str;
  */
 class DemoData extends Command
 {
-    protected $signature = 'society:demo {action : install or remove} {--confirm-production : Required on a live site}';
+    protected $signature = 'society:demo {action : install, refresh or remove} {--confirm-production : Required on a live site}';
 
     protected $description = 'Install (or switch off) labelled demo accounts and sample content';
 
@@ -35,6 +35,7 @@ class DemoData extends Command
 
         return match ($this->argument('action')) {
             'install' => $this->install(),
+            'refresh' => $this->refresh(),
             'remove' => $this->remove(),
             default => $this->invalidAction(),
         };
@@ -70,6 +71,18 @@ class DemoData extends Command
             ->push(['member7..9@example.test', 'Member: approved, invoice unpaid (can pay with Chapa)'])
             ->push(['member10..15@example.test', 'Member: active'])
             ->push(['member16..18@example.test', 'Member: active, expiring soon'])->all());
+
+        return self::SUCCESS;
+    }
+
+    /** Update sample categories and content; demo passwords and 2FA stay the same. */
+    private function refresh(): int
+    {
+        DemoSeeder::$allowProduction = true;
+        DemoSeeder::$keepCredentials = true;
+        Notification::fake();
+        $this->callSilently('db:seed', ['--class' => DemoSeeder::class, '--force' => true]);
+        $this->info('Demo sample data refreshed. Demo passwords are unchanged.');
 
         return self::SUCCESS;
     }

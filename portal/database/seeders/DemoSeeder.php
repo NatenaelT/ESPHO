@@ -36,6 +36,9 @@ class DemoSeeder extends Seeder
     /** When set, demo staff accounts get this shared TOTP secret so one authenticator entry works for all. */
     public static ?string $staffMfaSecret = null;
 
+    /** Refresh sample data without changing existing demo accounts' passwords or 2FA. */
+    public static bool $keepCredentials = false;
+
     public const STAFF = [
         ['admin@example.test', 'Demo Society Administrator', ['society_admin']],
         ['officer@example.test', 'Demo Membership Officer', ['membership_officer']],
@@ -56,6 +59,11 @@ class DemoSeeder extends Seeder
 
         foreach (self::STAFF as [$email, $name, $roles]) {
             $u = User::firstOrCreate(['email' => $email], ['name' => $name, 'password' => $password, 'terms_accepted_at' => now(), 'privacy_accepted_at' => now()]);
+            if (self::$keepCredentials && ! $u->wasRecentlyCreated) {
+                $u->roles()->syncWithoutDetaching(Role::whereIn('slug', $roles)->pluck('id')->mapWithKeys(fn ($id) => [$id => ['created_at' => now()]])->all());
+
+                continue;
+            }
             $u->forceFill(['email_verified_at' => now(), 'password' => $password, 'account_state' => 'active'])->save();
             if (self::$staffMfaSecret) {
                 $u->forceFill(['mfa_secret' => self::$staffMfaSecret, 'mfa_enabled_at' => now(), 'mfa_recovery_codes' => []])->save();
@@ -63,18 +71,26 @@ class DemoSeeder extends Seeder
             $u->roles()->syncWithoutDetaching(Role::whereIn('slug', $roles)->pluck('id')->mapWithKeys(fn ($id) => [$id => ['created_at' => now()]])->all());
         }
 
+        // Sample structure benchmarked against SIOP, ASPHO and ASH (see the membership benchmark doc).
+        // Names, eligibility, voting rights and fees are SAMPLES for the society to approve.
         $cats = [
-            ['full', 'Full member (sample)', 'Physicians practising pediatric hematology-oncology.', true, 150000, 1],
-            ['associate', 'Associate member (sample)', 'Allied health professionals working with children with blood disorders or cancer.', true, 75000, 2],
-            ['trainee', 'Trainee / student (sample)', 'Residents, fellows and students in a relevant training programme.', true, 25000, 3],
-            ['honorary', 'Honorary member (sample)', 'Conferred by the society. No dues.', false, 0, 4],
-            ['institutional', 'Institutional member (sample)', 'Hospitals, universities and organisations supporting the society\'s mission.', true, 500000, 5],
+            // slug, type, name, description, eligibility, documents, voting, verify, reps, fee (minor), order, active
+            ['full', 'individual', 'Full member (sample)', 'Physicians practising pediatric hematology-oncology.', 'Pediatric hematologist-oncologists, and pediatricians or other physicians whose main work is the care of children with blood disorders or cancer.', true, true, 'Medical license and specialty certificate or letter from employer', null, 150000, 1, true],
+            ['associate', 'individual', 'Allied health member (sample)', 'Nurses and other health professionals in the care team.', 'Nurses, pharmacists, laboratory scientists, psychologists, social workers, nutritionists and other professionals working with children with blood disorders or cancer.', true, false, 'Professional license or letter from employer', null, 75000, 2, true],
+            ['trainee', 'individual', 'Member in training (sample)', 'Residents and fellows. Up to 3 years, then moves to Full or Allied.', 'Residents and fellows in pediatrics, hematology or oncology, within five years of their basic qualification.', true, false, 'Letter from your programme director', null, 25000, 3, true],
+            ['student', 'individual', 'Student member (sample)', 'Medical, nursing and health-science students.', 'Students enrolled in a medical, nursing or health-science programme in Ethiopia.', true, false, 'Student ID or letter from the dean', null, 10000, 4, true],
+            ['international', 'individual', 'International member (sample)', 'Professionals working outside Ethiopia, including the diaspora.', 'Health professionals outside Ethiopia who support pediatric hematology-oncology in Ethiopia. Benchmark societies charge less for low- and lower-middle-income countries.', true, false, 'Professional license from your country', null, 300000, 5, true],
+            ['emeritus', 'individual', 'Emeritus member (sample)', 'Retired members who want to stay involved.', 'Former members who have retired from full-time practice.', false, false, null, null, 25000, 6, true],
+            ['honorary', 'individual', 'Honorary member (sample)', 'Conferred by the society. No dues.', 'Awarded by the general assembly for outstanding contribution. Not open for application.', false, false, null, null, 0, 7, false],
+            ['institutional', 'organization', 'Institutional member (sample)', 'Hospitals, universities and NGOs supporting the mission.', 'Hospitals, treatment centres, universities, training institutions, NGOs and foundations working for children with blood disorders or cancer.', true, false, 'Registration or license certificate of the organization', 5, 1000000, 10, true],
+            ['corporate', 'organization', 'Corporate partner (sample)', 'Companies that support the society\'s work.', 'Pharmaceutical, diagnostics and other companies. Partnership does not imply endorsement of products, and partners have no say in scientific content.', true, false, 'Business license', 3, 2500000, 11, true],
+            ['friend', 'supporter', 'Friend of ESPHO (sample)', 'Parents, survivors, volunteers and the public.', 'Anyone who wants to support children with cancer and blood disorders in Ethiopia. No professional qualification needed.', false, false, null, null, 20000, 20, true],
         ];
-        foreach ($cats as [$slug, $name, $elig, $docs, $fee, $order]) {
-            $c = MembershipCategory::firstOrCreate(['slug' => $slug], [
-                'name' => $name, 'description' => $elig, 'eligibility' => $elig."\n\n(Sample text – the society must approve eligibility rules.)",
-                'benefits' => "- Access to member-only resources\n- Member directory (opt-in)\n- Event announcements\n\n(Sample text – to be approved.)",
-                'requires_documents' => $docs, 'is_active' => true, 'sort_order' => $order,
+        foreach ($cats as [$slug, $type, $name, $desc, $elig, $docs, $voting, $verify, $reps, $fee, $order, $active]) {
+            $c = MembershipCategory::updateOrCreate(['slug' => $slug], [
+                'member_type' => $type, 'name' => $name, 'description' => $desc, 'eligibility' => $elig."\n\n(Sample text – the society must approve eligibility rules.)",
+                'benefits' => "- Access to member-only resources\n- Member directory (opt-in)\n- Event announcements and member rates\n\n(Sample text – to be approved.)",
+                'requires_documents' => $docs, 'voting_rights' => $voting, 'verification_note' => $verify, 'representatives' => $reps, 'is_active' => $active, 'sort_order' => $order,
             ]);
             if (! $c->feeVersions()->exists()) {
                 FeeVersion::create(['membership_category_id' => $c->id, 'amount_minor' => $fee, 'currency' => 'ETB', 'effective_from' => now()->subYear()->startOfYear(), 'billing_period' => 'rolling', 'period_months' => 12, 'grace_days' => 30, 'late_renewal_policy' => 'from_payment', 'notes' => 'DEMO fee – replace with the approved fee schedule']);
@@ -161,7 +177,9 @@ class DemoSeeder extends Seeder
         foreach (range(1, 18) as $n) {
             $email = "member{$n}@example.test";
             if ($existing = User::where('email', $email)->first()) {
-                $existing->forceFill(['password' => $password, 'account_state' => 'active'])->save();
+                if (! self::$keepCredentials) {
+                    $existing->forceFill(['password' => $password, 'account_state' => 'active'])->save();
+                }
 
                 continue;
             }

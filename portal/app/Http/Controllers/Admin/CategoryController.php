@@ -21,7 +21,11 @@ class CategoryController extends Controller
             'description' => ['nullable', 'string', 'max:2000'],
             'eligibility' => ['nullable', 'string', 'max:3000'],
             'benefits' => ['nullable', 'string', 'max:3000'],
+            'member_type' => ['required', Rule::in(array_keys(config('society.member_types')))],
             'requires_documents' => ['boolean'],
+            'voting_rights' => ['boolean'],
+            'verification_note' => ['nullable', 'string', 'max:300'],
+            'representatives' => ['nullable', 'integer', 'min:1', 'max:100'],
             'is_active' => ['boolean'],
             'sort_order' => ['integer', 'min:0', 'max:999'],
         ];
@@ -34,7 +38,7 @@ class CategoryController extends Controller
 
     public function store(Request $request)
     {
-        $request->merge(['requires_documents' => $request->boolean('requires_documents'), 'is_active' => $request->boolean('is_active'), 'sort_order' => (int) $request->input('sort_order', 0)]);
+        $request->merge(['requires_documents' => $request->boolean('requires_documents'), 'voting_rights' => $request->boolean('voting_rights'), 'member_type' => $request->input('member_type', 'individual'), 'is_active' => $request->boolean('is_active'), 'sort_order' => (int) $request->input('sort_order', 0)]);
         $c = MembershipCategory::create($request->validate($this->rules()));
         AuditLogger::record('category.created', $c, $c->toArray());
 
@@ -48,7 +52,7 @@ class CategoryController extends Controller
 
     public function update(Request $request, MembershipCategory $category)
     {
-        $request->merge(['requires_documents' => $request->boolean('requires_documents'), 'is_active' => $request->boolean('is_active'), 'sort_order' => (int) $request->input('sort_order', 0)]);
+        $request->merge(['requires_documents' => $request->boolean('requires_documents'), 'voting_rights' => $request->boolean('voting_rights'), 'member_type' => $request->input('member_type', 'individual'), 'is_active' => $request->boolean('is_active'), 'sort_order' => (int) $request->input('sort_order', 0)]);
         $category->fill($request->validate($this->rules($category)));
         $diff = AuditLogger::diff($category);
         $category->save();
