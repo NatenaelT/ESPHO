@@ -155,7 +155,8 @@ class DemoSeeder extends Seeder
         // Synthetic members across states.
         $officer = User::where('email', 'officer@example.test')->first();
         $service = app(MembershipService::class);
-        $faker = \Faker\Factory::create();
+        // Synthetic names (no Faker: it is a dev-only package and absent on the live server).
+        $firstNames = ['Abebe', 'Selam', 'Dawit', 'Hiwot', 'Yonas', 'Meron', 'Samuel', 'Liya', 'Bereket', 'Tsion', 'Henok', 'Ruth', 'Kaleb', 'Mahlet', 'Elias', 'Saron', 'Nahom', 'Bethel'];
         $categories = MembershipCategory::whereIn('slug', ['full', 'associate', 'trainee'])->get();
         foreach (range(1, 18) as $n) {
             $email = "member{$n}@example.test";
@@ -164,8 +165,8 @@ class DemoSeeder extends Seeder
 
                 continue;
             }
-            $first = $faker->firstName();
-            $last = $faker->lastName();
+            $first = $firstNames[($n - 1) % count($firstNames)];
+            $last = 'Demo'.$n;
             $u = User::create(['name' => "$first $last", 'email' => $email, 'password' => $password, 'terms_accepted_at' => now(), 'privacy_accepted_at' => now()]);
             $u->forceFill(['email_verified_at' => now()])->save();
             MemberProfile::forceCreate([
