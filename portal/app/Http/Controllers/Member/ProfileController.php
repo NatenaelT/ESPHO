@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\MemberProfile;
 use App\Services\AuditLogger;
 use App\Services\Notifier;
+use App\Services\SessionTracker;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -70,8 +71,10 @@ class ProfileController extends Controller
     {
         $request->validate(['current_password' => ['required', 'current_password'], 'password' => ['required', 'confirmed', Password::defaults()]]);
         $request->user()->update(['password' => $request->password]);
+        // Changing the password signs out every other device.
+        SessionTracker::endAllFor($request->user(), null, SessionTracker::current($request)?->id);
         AuditLogger::record('user.password_changed', $request->user());
 
-        return back()->with('success', 'Password updated.');
+        return back()->with('success', 'Password updated. Your other devices have been signed out.');
     }
 }

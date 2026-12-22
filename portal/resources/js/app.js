@@ -18,6 +18,7 @@ document.addEventListener('submit', (e) => {
 
 // Two-factor setup: draw the QR code for the otpauth URI (rendered locally, never sent anywhere).
 import qrcode from 'qrcode-generator';
+import './rich-editor';
 document.querySelectorAll('[data-qr]').forEach((el) => {
     const qr = qrcode(0, 'M');
     qr.addData(el.dataset.qr);

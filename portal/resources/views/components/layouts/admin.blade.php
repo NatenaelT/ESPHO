@@ -1,7 +1,7 @@
 @props(['title' => null])
 @php
     $groups = [
-        'Overview' => ['layout-dashboard', [['Dashboard', 'admin.dashboard', 'admin.dashboard', 'admin.access', null, 'layout-dashboard'], ['Site analytics', 'admin.analytics', 'admin.analytics', 'analytics.view', null, 'chart-column']]],
+        'Overview' => ['layout-dashboard', [['Dashboard', 'admin.dashboard', 'admin.dashboard', 'admin.access', null, 'layout-dashboard'], ['Site analytics', 'admin.analytics', 'admin.analytics', 'analytics.view', null, 'chart-column'], ['Staff manual', 'admin.manual', 'admin.manual', 'admin.access', null, 'book-open-check']]],
         'Membership' => ['id-card', [
             ['Applications', 'admin.applications.index', 'admin.applications.*', 'applications.review', null, 'clipboard-list'],
             ['Members', 'admin.members.index', 'admin.members.*', 'members.view', null, 'users'],
@@ -20,21 +20,26 @@
             ['Pages', ['admin.content.index', 'pages'], 'admin.content.*', 'content.edit', 'pages', 'file-text'],
             ['News', ['admin.content.index', 'posts'], 'admin.content.*', 'content.edit', 'posts', 'newspaper'],
             ['Events', ['admin.content.index', 'events'], 'admin.content.*', 'content.edit', 'events', 'calendar-days'],
+            ['Event registrations', 'admin.registrations.index', 'admin.registrations.*', 'events.registrations', null, 'calendar-check'],
             ['Resources', ['admin.content.index', 'resources'], 'admin.content.*', 'content.edit', 'resources', 'library'],
             ['Leadership & speakers', 'admin.people.index', 'admin.people.*', 'content.edit', null, 'users-round'],
             ['Gallery & Facebook', 'admin.gallery.index', 'admin.gallery.*', 'content.edit', null, 'images'],
             ['Media', 'admin.media.index', 'admin.media.*', 'content.edit', null, 'image'],
             ['Partners', 'admin.partners.index', 'admin.partners.*', 'content.edit', null, 'heart-handshake'],
+            ['Appearance & themes', 'admin.appearance', 'admin.appearance*', 'site.design', null, 'palette'],
+            ['Menus', 'admin.menus.index', 'admin.menus.*', 'site.design', null, 'list-tree'],
         ]],
         'Knowledge hub' => ['book-open', [
             ['Member submissions', 'admin.contributions.index', 'admin.contributions.*', 'knowledge.review', null, 'microscope'],
         ]],
         'Society' => ['settings', [
-            ['Messages', 'admin.messages.index', 'admin.messages.*', 'messages.view', null, 'inbox'],
+            ['Messages & support', 'admin.messages.index', 'admin.messages.*', 'messages.view', null, 'inbox'],
+            ['Help centre', 'admin.help.index', 'admin.help.*', 'support.manage', null, 'life-buoy'],
             ['Templates', 'admin.templates.index', 'admin.templates.*', 'templates.manage', null, 'mail'],
             ['Users & roles', 'admin.users.index', 'admin.users.*', 'roles.manage', null, 'user-check'],
             ['Roles & permissions', 'admin.roles.index', 'admin.roles.*', 'roles.manage', null, 'shield-check'],
             ['Settings', 'admin.settings', 'admin.settings*', 'settings.manage', null, 'sliders-horizontal'],
+            ['Security & sessions', 'admin.security.index', 'admin.security.*', 'security.sessions', null, 'fingerprint'],
             ['Audit log', 'admin.audit', 'admin.audit', 'audit.view', null, 'scroll-text'],
             ['System health', 'admin.health', 'admin.health', 'system.health', null, 'server-cog'],
         ]],
@@ -76,6 +81,7 @@
                 <p class="min-w-0 flex-1 truncate text-sm text-slate-500"><span class="hidden sm:inline">Signed in as </span><span class="font-medium text-slate-800">{{ auth()->user()->name }}</span>
                     <span class="hidden sm:inline">· {{ auth()->user()->roles->pluck('name')->join(', ') }}</span></p>
                 <div class="flex flex-none items-center gap-2">
+                    <a href="{{ route('admin.manual') }}" class="btn-ghost btn-sm" title="Staff manual"><x-icon name="circle-help" class="h-4 w-4" /><span class="hidden md:inline">Help</span></a>
                     <a href="{{ route('home') }}" class="btn-ghost btn-sm"><x-icon name="globe" class="h-4 w-4" /><span class="hidden sm:inline">View site</span></a>
                     <form method="POST" action="{{ route('logout') }}">@csrf<button class="btn-secondary btn-sm"><x-icon name="log-out" class="h-4 w-4" /><span class="hidden sm:inline">Sign out</span></button></form>
                 </div>

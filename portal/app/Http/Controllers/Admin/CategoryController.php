@@ -3,7 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Application;
+use App\Models\Invoice;
+use App\Models\Membership;
 use App\Models\MembershipCategory;
+use App\Models\MembershipPeriod;
 use App\Services\AuditLogger;
 use App\Support\Money;
 use Illuminate\Http\Request;
@@ -19,8 +23,8 @@ class CategoryController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'slug' => ['required', 'alpha_dash', 'max:50', Rule::unique('membership_categories', 'slug')->ignore($c?->id)],
             'description' => ['nullable', 'string', 'max:2000'],
-            'eligibility' => ['nullable', 'string', 'max:3000'],
-            'benefits' => ['nullable', 'string', 'max:3000'],
+            'eligibility' => ['nullable', 'string', 'max:15000'],
+            'benefits' => ['nullable', 'string', 'max:15000'],
             'member_type' => ['required', Rule::in(array_keys(config('society.member_types')))],
             'requires_documents' => ['boolean'],
             'voting_rights' => ['boolean'],
@@ -95,5 +99,22 @@ class CategoryController extends Controller
         });
 
         return back()->with('success', 'Fee version scheduled.');
+    }
+
+    /** A level can be deleted only while nobody uses it; otherwise switch it off. */
+    public function destroy(MembershipCategory $category)
+    {
+        $inUse = Membership::where('membership_category_id', $category->id)->exists()
+            || Application::where('membership_category_id', $category->id)->exists()
+            || MembershipPeriod::where('membership_category_id', $category->id)->exists()
+            || Invoice::where('membership_category_id', $category->id)->exists();
+        if ($inUse) {
+            return back()->withErrors(['name' => 'This level is used by members or applications, so it cannot be deleted. Untick “Open for applications” to retire it instead.']);
+        }
+        AuditLogger::record('category.deleted', $category, ['name' => $category->name]);
+        $category->feeVersions()->delete();
+        $category->delete();
+
+        return redirect()->route('admin.categories.index')->with('success', 'Membership level deleted.');
     }
 }

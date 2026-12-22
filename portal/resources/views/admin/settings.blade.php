@@ -3,7 +3,11 @@
     <form method="POST" action="{{ route('admin.settings.save') }}" class="card space-y-5 p-6">
         @csrf @method('PUT')
         @foreach ($fields as $key => $f)
-            <x-field :name="'settings['.str_replace('.', '_', $key).']'" :label="$f['label']" :type="$f['type'] === 'textarea' ? 'textarea' : 'text'" :value="$values[$key]" rows="4" />
+            @if ($f['type'] === 'rich')
+                <x-rich-editor :name="'settings['.str_replace('.', '_', $key).']'" :label="$f['label']" :value="$values[$key]" rows="5" />
+            @else
+                <x-field :name="'settings['.str_replace('.', '_', $key).']'" :label="$f['label']" :type="$f['type'] === 'textarea' ? 'textarea' : 'text'" :value="$values[$key]" rows="4" />
+            @endif
         @endforeach
         <button class="btn-primary">Save settings</button>
     </form>

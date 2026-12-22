@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Application;
 use App\Models\ApplicationDocument;
+use App\Models\AuditLog;
 use App\Models\MembershipCategory;
 use App\Services\AuditLogger;
 use App\Services\MembershipService;
@@ -39,7 +40,7 @@ class ApplicationController extends Controller
 
         return view('admin.applications.show', [
             'application' => $application,
-            'history' => \App\Models\AuditLog::with('actor')->where('entity_type', 'Application')->where('entity_id', $application->id)->latest('created_at')->get(),
+            'history' => AuditLog::with('actor')->where('entity_type', 'Application')->where('entity_id', $application->id)->latest('created_at')->get(),
         ]);
     }
 
@@ -74,5 +75,20 @@ class ApplicationController extends Controller
             'Content-Disposition' => 'inline; filename="'.addslashes($document->original_name).'"',
             'Cache-Control' => 'no-store, private',
         ]);
+    }
+
+    /** Delete an application that has no invoice (drafts, rejected or withdrawn ones). */
+    public function destroy(Application $application)
+    {
+        if ($application->invoice()->exists()) {
+            return back()->withErrors(['reason' => 'This application has an invoice, so it is kept for the financial records. Reject or close it instead.']);
+        }
+        foreach ($application->documents as $doc) {
+            PrivateFiles::delete($doc->file_key);
+        }
+        AuditLogger::record('application.deleted', $application, ['applicant' => $application->user?->email, 'state' => $application->state]);
+        $application->delete();
+
+        return redirect()->route('admin.applications.index')->with('success', 'Application deleted.');
     }
 }

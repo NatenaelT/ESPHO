@@ -22,6 +22,7 @@ class TemplatedNotification extends Notification implements ShouldQueue
         public ?string $actionUrl = null,
         public ?string $actionText = null,
         public string $topic = 'account',
+        public bool $mailOnly = false,
     ) {}
 
     private function template(): NotificationTemplate
@@ -33,6 +34,9 @@ class TemplatedNotification extends Notification implements ShouldQueue
     public function via(object $notifiable): array
     {
         $t = $this->template();
+        if ($this->mailOnly) {
+            return $t->send_email ? ['mail'] : [];
+        }
 
         // Account notices (decisions, invoices, receipts, reminders) always go by email when the template says so;
         // members choose whether they also arrive in the portal and on Telegram.
@@ -48,7 +52,7 @@ class TemplatedNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         $t = $this->template();
-        $mail = (new MailMessage)->subject($t->render($t->subject, $this->vars))->greeting('Dear '.($this->vars['name'] ?? $notifiable->name).',');
+        $mail = (new MailMessage)->subject($t->render($t->subject, $this->vars))->greeting('Dear '.($this->vars['name'] ?? $notifiable->name ?? 'colleague').',');
         foreach (preg_split("/\n\s*\n/", $t->render($t->body, $this->vars)) as $para) {
             if (trim($para) !== '') {
                 $mail->line(trim($para));

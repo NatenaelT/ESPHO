@@ -3,13 +3,19 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
+use App\Models\MemberProfile;
 use App\Models\Membership;
 use App\Models\MembershipCategory;
 use App\Models\User;
+use App\Services\AccountDeletion;
 use App\Services\AuditLogger;
 use App\Services\MembershipService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class MemberController extends Controller
@@ -65,9 +71,90 @@ class MemberController extends Controller
 
         return view('admin.members.show', [
             'member' => $user,
-            'history' => \App\Models\AuditLog::with('actor')->where(fn ($q) => $q->where('entity_type', 'MemberProfile')->where('entity_id', $user->profile?->id))
+            'history' => AuditLog::with('actor')->where(fn ($q) => $q->where('entity_type', 'MemberProfile')->where('entity_id', $user->profile?->id))
                 ->orWhere(fn ($q) => $q->where('entity_type', 'Membership')->where('entity_id', $user->membership?->id))->latest('created_at')->take(30)->get(),
         ]);
+    }
+
+    public function create()
+    {
+        return view('admin.members.form', ['member' => new User, 'profile' => new MemberProfile(['directory_opt_in' => false, 'communications_opt_in' => true])]);
+    }
+
+    public function edit(User $user)
+    {
+        return view('admin.members.form', ['member' => $user, 'profile' => $user->profile ?? new MemberProfile]);
+    }
+
+    private function rules(?User $user = null): array
+    {
+        return [
+            'email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')->ignore($user?->id)],
+            'title' => ['nullable', 'string', 'max:20'],
+            'first_name' => ['required', 'string', 'max:80'],
+            'middle_name' => ['nullable', 'string', 'max:80'],
+            'last_name' => ['required', 'string', 'max:80'],
+            'phone' => ['nullable', 'string', 'max:40'],
+            'region' => ['nullable', 'string', 'max:80'],
+            'city' => ['nullable', 'string', 'max:80'],
+            'institution' => ['nullable', 'string', 'max:190'],
+            'profession' => ['nullable', 'string', 'max:120'],
+            'specialty' => ['nullable', 'string', 'max:120'],
+            'license_number' => ['nullable', 'string', 'max:60'],
+            'directory_opt_in' => ['boolean'],
+            'communications_opt_in' => ['boolean'],
+        ];
+    }
+
+    public function store(Request $request)
+    {
+        $request->merge(['email' => User::normalizeEmail((string) $request->input('email')), 'directory_opt_in' => $request->boolean('directory_opt_in'), 'communications_opt_in' => $request->boolean('communications_opt_in')]);
+        $data = $request->validate($this->rules() + ['send_invite' => ['nullable', 'boolean']]);
+        $user = DB::transaction(function () use ($data) {
+            $user = User::create(['name' => trim($data['first_name'].' '.$data['last_name']), 'email' => $data['email'], 'password' => Str::random(40)]);
+            $user->forceFill(['email_verified_at' => now()])->save();
+            $user->profile()->create(collect($data)->only(array_keys($this->rules()))->except('email')->all() + ['consent_at' => null]);
+
+            return $user;
+        });
+        AuditLogger::record('member.created_by_staff', $user, ['email' => $user->email]);
+        if ($request->boolean('send_invite')) {
+            Password::sendResetLink(['email' => $user->email]);
+        }
+
+        return redirect()->route('admin.members.show', $user)->with('success', 'Member added.'.($request->boolean('send_invite') ? ' We emailed '.$user->email.' a link to set a password.' : ''));
+    }
+
+    public function update(Request $request, User $user)
+    {
+        $request->merge(['email' => User::normalizeEmail((string) $request->input('email')), 'directory_opt_in' => $request->boolean('directory_opt_in'), 'communications_opt_in' => $request->boolean('communications_opt_in')]);
+        $data = $request->validate($this->rules($user));
+        $profile = $user->profile ?? $user->profile()->make();
+        $profile->fill(collect($data)->except('email')->all());
+        $diff = AuditLogger::diff($profile);
+        $profile->user_id = $user->id;
+        $profile->save();
+        $emailChanged = $user->email !== $data['email'];
+        $user->update(['name' => trim($data['first_name'].' '.$data['last_name']), 'email' => $data['email']]);
+        AuditLogger::record('member.updated_by_staff', $user, $diff + ($emailChanged ? ['email' => '[changed]'] : []));
+
+        return redirect()->route('admin.members.show', $user)->with('success', 'Member details saved.');
+    }
+
+    /**
+     * Delete a member. Accounts with invoices or receipts are kept for the financial
+     * records but closed and stripped of personal details; others are removed entirely.
+     */
+    public function destroy(Request $request, User $user)
+    {
+        abort_if($user->id === $request->user()->id, 422, 'You cannot delete your own account here.');
+        if ($user->isSuperAdmin() && ! $request->user()->isSuperAdmin()) {
+            return back()->withErrors(['delete' => 'Only a super administrator can delete a super administrator.']);
+        }
+        $request->validate(['confirm' => ['required', 'in:DELETE']], ['confirm.in' => 'Type DELETE in capitals to confirm.']);
+        $msg = AccountDeletion::delete($user, $request->user());
+
+        return redirect()->route('admin.members.index')->with('success', $msg);
     }
 
     public function status(Request $request, User $user, MembershipService $service)
@@ -95,7 +182,7 @@ class MemberController extends Controller
         $from = $membership->category?->name;
         $membership->update(['membership_category_id' => $data['membership_category_id']]);
         $to = $membership->fresh()->category?->name;
-        \App\Services\AuditLogger::record('membership.level_changed', $membership, ['category' => ['from' => $from, 'to' => $to], 'reason' => $data['level_reason']]);
+        AuditLogger::record('membership.level_changed', $membership, ['category' => ['from' => $from, 'to' => $to], 'reason' => $data['level_reason']]);
 
         return back()->with('success', 'Membership level changed to '.$to.'. It applies from the next renewal.');
     }

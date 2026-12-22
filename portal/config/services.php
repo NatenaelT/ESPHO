@@ -42,6 +42,12 @@ return [
         'bot_username' => env('TELEGRAM_BOT_USERNAME'), // without @, used for "Connect Telegram" links
         'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'), // random string; Telegram echoes it in a header
     ],
+    // Approximate location of sign-ins (country/city from the IP address), used by the sign-in log and new-place alerts.
+    // 'ipwho' asks ipwho.is (free, HTTPS, no key). 'none' turns lookups off. A Cloudflare CF-IPCountry header is always used when present.
+    'geoip' => [
+        'provider' => env('GEOIP_PROVIDER', 'ipwho'),
+        'timeout' => (int) env('GEOIP_TIMEOUT', 4),
+    ],
     'facebook' => [
         'page_id' => env('FACEBOOK_PAGE_ID'),
         'page_token' => env('FACEBOOK_PAGE_TOKEN'),

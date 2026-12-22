@@ -13,25 +13,35 @@ final class ImageShrinker
 {
     public static function shrink(UploadedFile $file, int $maxSide = 2000, int $quality = 82): void
     {
-        if (! function_exists('imagecreatefromstring') || ! str_starts_with((string) $file->getMimeType(), 'image/')) {
+        if (! str_starts_with((string) $file->getMimeType(), 'image/')) {
             return;
         }
-        $path = $file->getRealPath();
+        self::shrinkPath($file->getRealPath(), $maxSide, $quality);
+    }
+
+    /** Shrink a stored image in place. Returns true when the file was rewritten. */
+    public static function shrinkPath(string $path, int $maxSide = 2000, int $quality = 82, bool $onlyIfLarger = false): bool
+    {
+        if (! function_exists('imagecreatefromstring') || ! is_file($path)) {
+            return false;
+        }
         $info = @getimagesize($path);
         if (! $info || ! in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
-            return;
+            return false;
         }
         [$w, $h] = $info;
-        if ($w <= $maxSide && $h <= $maxSide && $info[2] !== IMAGETYPE_JPEG) {
-            return;
+        if ($w <= $maxSide && $h <= $maxSide && ($info[2] !== IMAGETYPE_JPEG || $onlyIfLarger)) {
+            return false;
         }
         $src = @imagecreatefromstring((string) file_get_contents($path));
         if (! $src) {
-            return;
+            return false;
         }
         if ($info[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
             $o = (int) (@exif_read_data($path)['Orientation'] ?? 1);
-            $src = match ($o) { 3 => imagerotate($src, 180, 0), 6 => imagerotate($src, -90, 0), 8 => imagerotate($src, 90, 0), default => $src };
+            $src = match ($o) {
+                3 => imagerotate($src, 180, 0), 6 => imagerotate($src, -90, 0), 8 => imagerotate($src, 90, 0), default => $src
+            };
             [$w, $h] = [imagesx($src), imagesy($src)];
         }
         $scale = min(1, $maxSide / max($w, $h));
@@ -45,5 +55,7 @@ final class ImageShrinker
             default => imagejpeg($dst, $path, $quality),
         };
         clearstatcache(true, $path);
+
+        return true;
     }
 }

@@ -54,6 +54,11 @@
                 </div>
             @endif
             @can('members.view')<a href="{{ route('admin.members.show', $application->user) }}" class="btn-secondary w-full">Member record</a>@endcan
+            @can('members.manage')
+                @unless ($application->invoice)
+                    <form method="POST" action="{{ route('admin.applications.destroy', $application) }}" data-confirm="Delete this application and its uploaded documents permanently?">@csrf @method('DELETE')<button class="btn-ghost w-full text-rose-700"><x-icon name="trash-2" class="h-4 w-4" />Delete application</button></form>
+                @endunless
+            @endcan
         </aside>
     </div>
 </x-layouts.admin>

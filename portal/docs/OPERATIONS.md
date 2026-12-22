@@ -47,3 +47,15 @@ Admin → Users & roles, "Staff only": confirm each role is still needed, financ
 - [ ] Role restrictions checked (editor can't see finance, member can't see other members)
 - [ ] Live keys installed, low-value live payment reconciled with settlement
 - [ ] Sign-off by membership, finance and technical leads
+
+## Daily optimisation
+
+`php artisan site:optimize` runs from the scheduler every night at 03:30 Africa/Addis_Ababa (no extra cron entry needed). It clears expired sessions, cache rows and password-reset tokens; marks tracked sessions whose Laravel session is gone as expired; prunes sign-in history and failed sign-ins older than `society.log_retention_days` (180) and analytics older than 13 months; removes temporary uploads older than a day and logs older than 14 days (logs over 20 MB are trimmed to the newest 2 MB); shrinks up to 60 library pictures a night that are over 2000 px; runs `OPTIMIZE TABLE` (MariaDB) or `PRAGMA optimize` (SQLite); and in production rebuilds config/route/view/event caches. The report is stored in the cache and shown on **System health**, which also offers **Run now**. Every step catches its own errors, so one failure never stops the rest.
+
+## Sessions, devices and location
+
+Each sign-in creates a `user_sessions` row (device cookie `espho_device`, browser, platform, IP). The `TrackSession` middleware logs out a session that a member or admin ended, records "remember me" sign-ins and updates last activity every 5 minutes. Failed sign-ins go to `login_failures`. Location comes from the `LocateSignIn` queued job using ipwho.is (`GEOIP_PROVIDER=ipwho`, the default) with 7-day caching; private IPs are never looked up. Set `GEOIP_PROVIDER=none` to disable lookups. New device or location triggers the `security_new_signin` email.
+
+## Themes and menus
+
+The active theme is the `appearance.theme` setting; CSS variables are rendered inline in the page head, so switching themes needs no rebuild. Menus are stored in `menu_items` and cached under `menus:all`; the cache is cleared on every menu change and by the nightly optimisation.

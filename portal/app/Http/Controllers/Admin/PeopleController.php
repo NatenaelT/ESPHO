@@ -20,7 +20,7 @@ class PeopleController extends Controller
             'name' => ['required', 'string', 'max:190'],
             'role_title' => ['nullable', 'string', 'max:190'],
             'organization' => ['nullable', 'string', 'max:190'],
-            'bio' => ['nullable', 'string', 'max:8000'],
+            'bio' => ['nullable', 'string', 'max:30000'],
             'event_id' => ['nullable', 'exists:events,id'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
             'is_visible' => ['boolean'],

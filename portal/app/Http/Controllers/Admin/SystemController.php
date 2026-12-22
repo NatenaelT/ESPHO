@@ -11,11 +11,14 @@ use App\Models\PaymentAttempt;
 use App\Models\Role;
 use App\Models\Setting;
 use App\Models\User;
+use App\Models\UserSession;
+use App\Services\AccountDeletion;
 use App\Services\AuditLogger;
+use App\Support\HtmlSanitizer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 class SystemController extends Controller
 {
@@ -26,10 +29,10 @@ class SystemController extends Controller
         'contact.email' => ['label' => 'Public contact email', 'type' => 'text'],
         'contact.phone' => ['label' => 'Public contact phone', 'type' => 'text'],
         'contact.address' => ['label' => 'Office address', 'type' => 'text'],
-        'finance.bank_instructions' => ['label' => 'Bank transfer instructions shown on invoices (approved account details only)', 'type' => 'textarea'],
+        'finance.bank_instructions' => ['label' => 'Bank transfer instructions shown on invoices (approved account details only)', 'type' => 'rich'],
         'finance.receipt_footer' => ['label' => 'Receipt footer (fiscal/receipt policy text)', 'type' => 'textarea'],
         'membership.certificate_signatory' => ['label' => 'Certificate signatory name and title', 'type' => 'text'],
-        'privacy.retention_notice' => ['label' => 'Retention notice summary shown on the privacy page', 'type' => 'textarea'],
+        'privacy.retention_notice' => ['label' => 'Retention notice summary shown on the privacy page', 'type' => 'rich'],
         'social.facebook' => ['label' => 'Facebook page link', 'type' => 'text'],
         'social.telegram' => ['label' => 'Telegram channel link (https://t.me/...)', 'type' => 'text'],
         'social.linkedin' => ['label' => 'LinkedIn page link', 'type' => 'text'],
@@ -83,9 +86,12 @@ class SystemController extends Controller
 
     public function saveSettings(Request $request)
     {
-        $data = $request->validate(['settings' => ['array'], 'settings.*' => ['nullable', 'string', 'max:5000']]);
+        $data = $request->validate(['settings' => ['array'], 'settings.*' => ['nullable', 'string', 'max:20000']]);
         foreach (self::SETTINGS as $key => $_) {
             $new = $data['settings'][str_replace('.', '_', $key)] ?? null;
+            if (is_rich_html($new)) {
+                $new = HtmlSanitizer::clean($new);
+            }
             if ($new !== Setting::get($key)) {
                 Setting::put($key, $new, $request->user()->id);
                 AuditLogger::record('setting.updated', null, ['key' => $key]);
@@ -136,6 +142,30 @@ class SystemController extends Controller
         return back()->with('success', 'Access updated for '.$user->name.'.');
     }
 
+    public function showUser(User $user)
+    {
+        return view('admin.users-show', [
+            'u' => $user->load('roles', 'profile', 'membership.category'),
+            'roles' => Role::orderBy('name')->get(),
+            'sessions' => UserSession::where('user_id', $user->id)->latest('logged_in_at')->take(15)->get(),
+            'activity' => AuditLog::where('actor_id', $user->id)->latest('created_at')->take(20)->get(),
+        ]);
+    }
+
+    public function destroyUser(Request $request, User $user)
+    {
+        if ($user->id === $request->user()->id) {
+            return back()->withErrors(['delete' => 'You cannot delete your own account.']);
+        }
+        if ($user->isSuperAdmin() && ! $request->user()->isSuperAdmin()) {
+            return back()->withErrors(['delete' => 'Only a super administrator can delete a super administrator.']);
+        }
+        $request->validate(['confirm' => ['required', 'in:DELETE']], ['confirm.in' => 'Type DELETE in capitals to confirm.']);
+        $msg = AccountDeletion::delete($user, $request->user());
+
+        return redirect()->route('admin.users.index')->with('success', $msg);
+    }
+
     public function audit(Request $request)
     {
         return view('admin.audit', ['logs' => AuditLog::with('actor')
@@ -169,6 +199,19 @@ class SystemController extends Controller
         $free = @disk_free_space(storage_path());
         $checks['Storage free'] = ['ok' => $free === false || $free > 500 * 1024 * 1024, 'detail' => $free ? round($free / 1024 / 1024 / 1024, 1).' GB' : 'unknown'];
 
-        return view('admin.health', ['checks' => $checks]);
+        $opt = Cache::get('site:optimize:last');
+        $checks['Daily optimisation'] = ['ok' => $opt && now()->diffInHours($opt['ran_at'], true) < 26, 'detail' => $opt ? 'Last run '.local_date($opt['ran_at'], 'j M Y H:i').' ('.$opt['seconds'].' s)' : 'Not run yet (runs every night at 03:30)'];
+
+        return view('admin.health', ['checks' => $checks, 'optimize' => $opt]);
+    }
+
+    /** Run the daily clean-up now. */
+    public function optimize(Request $request)
+    {
+        @set_time_limit(120);
+        Artisan::call('site:optimize');
+        AuditLogger::record('system.optimize');
+
+        return back()->with('status', 'Optimisation finished. See the report below.');
     }
 }

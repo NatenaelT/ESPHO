@@ -33,4 +33,7 @@
             </form>
         </div>
     </div>
+    @can('content.publish')
+        <form method="POST" action="{{ route('admin.contributions.destroy', $contribution) }}" class="mt-6" data-confirm="Delete this submission and its file permanently?">@csrf @method('DELETE')<button class="btn-ghost text-rose-700"><x-icon name="trash-2" class="h-4 w-4" />Delete submission</button></form>
+    @endcan
 </x-layouts.admin>

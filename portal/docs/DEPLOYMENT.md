@@ -138,9 +138,13 @@ php artisan down --retry=60
 # upload the new release (keep .env and storage/)
 composer install --no-dev --prefer-dist --optimize-autoloader   # if vendor not uploaded
 php artisan migrate --force
+php artisan db:seed --class=TemplateSeeder --force   # new email templates (keeps edited ones)
+php artisan db:seed --class=HelpSeeder --force       # built-in user manual pages (keeps edited ones)
 php artisan optimize
 php artisan up
 ```
+
+Optional `.env` keys added in v3: `GEOIP_PROVIDER` (`ipwho` or `none`).
 
 ## VPS upgrade path
 
