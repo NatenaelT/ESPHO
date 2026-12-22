@@ -12,6 +12,7 @@
         {{ $item->audience === 'roles' ? 'Roles: '.collect($item->roles)->map(fn ($r) => $roles[$r] ?? $r)->join(', ') : \App\Models\MenuItem::AUDIENCES[$item->audience] }}
     </span>
     <span class="flex flex-none gap-1">
+        <form method="POST" action="{{ route('admin.menus.toggle', $item) }}">@csrf<button class="btn-ghost btn-sm" data-no-loading title="{{ $item->is_visible ? 'Hide this link' : 'Show this link' }}" aria-label="{{ $item->is_visible ? 'Hide' : 'Show' }} {{ $item->label }}"><x-icon :name="$item->is_visible ? 'eye' : 'eye-off'" class="h-4 w-4" /></button></form>
         @if (! $child && \App\Models\MenuItem::MENUS[$item->menu]['nested'])<a href="{{ route('admin.menus.create', ['menu' => $item->menu, 'parent' => $item->id]) }}" class="btn-ghost btn-sm" title="Add a sub-link"><x-icon name="plus" class="h-4 w-4" /><span class="sr-only">Add a sub-link under {{ $item->label }}</span></a>@endif
         <a href="{{ route('admin.menus.edit', $item) }}" class="btn-secondary btn-sm"><x-icon name="square-pen" class="h-4 w-4" />Edit</a>
         <form method="POST" action="{{ route('admin.menus.destroy', $item) }}" data-confirm="Remove “{{ $item->label }}”{{ $item->children->isNotEmpty() ? ' and its sub-links' : '' }}?">@csrf @method('DELETE')<button class="btn-ghost btn-sm text-rose-700" aria-label="Remove {{ $item->label }}"><x-icon name="trash-2" class="h-4 w-4" /></button></form>

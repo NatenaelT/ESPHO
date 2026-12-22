@@ -42,17 +42,12 @@ class PaymentService
             throw new RuntimeException('This invoice is not payable.');
         }
 
-        $existing = $invoice->attempts()
-            ->where('gateway', $this->gateway->name())
-            ->whereIn('state', ['created', 'pending'])
-            ->where('amount_minor', $invoice->total_minor)
-            ->whereNotNull('checkout_url')
-            ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()->addMinutes(5)))
-            ->latest()->first();
-        if ($existing) {
-            return $existing;
-        }
-
+        // A hosted Chapa checkout session is single-use: once the payer has opened it,
+        // reopening the same URL fails with "Retry failed, please re-initiate the payment
+        // again". So each time the member clicks "Pay" we start a brand-new transaction
+        // (fresh reference and checkout URL) instead of resending an earlier one. Any
+        // earlier attempt is left open so its webhook or verification can still reconcile
+        // if it was in fact paid; fulfilment is idempotent (one receipt per invoice).
         $attempt = $invoice->attempts()->create([
             'gateway' => $this->gateway->name(),
             'reference' => self::newReference(),

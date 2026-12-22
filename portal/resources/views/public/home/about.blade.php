@@ -11,7 +11,7 @@
                 @if ($pg)
                     <div class="{{ $v === 'minimal' ? 'border-l-4 border-brand-600 pl-5' : 'rounded-3xl bg-gradient-to-br from-brand-50 to-white p-6 ring-1 ring-brand-100 sm:p-8' }}">
                         <p class="flex items-center gap-2 text-sm font-bold tracking-wide text-brand-700 uppercase"><x-icon :name="$ic" class="h-4 w-4" />{{ $lbl }}</p>
-                        <p class="mt-3 text-xl font-semibold leading-snug text-slate-900">{{ plain_text($pg->body) }}</p>
+                        <div class="prose-content mt-3 text-lg text-slate-900">{!! render_markdown($pg->body) !!}</div>
                     </div>
                 @endif
             @endforeach

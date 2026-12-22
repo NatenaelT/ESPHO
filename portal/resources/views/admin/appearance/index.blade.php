@@ -26,7 +26,7 @@
                     <div class="p-4">
                         <div class="flex items-center justify-between gap-2">
                             <h3 class="font-bold text-slate-900">{{ $t['name'] }}</h3>
-                            <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{{ $t['mood'] }}</span>
+                            @if (! empty($overrides[$key]))<span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">Edited</span>@else<span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{{ $t['mood'] }}</span>@endif
                         </div>
                         <p class="mt-1 text-sm text-slate-600">{{ $t['description'] }}</p>
                         <div class="mt-2 flex gap-1" aria-hidden="true">@foreach ([3, 5, 7, 9] as $i)<span class="h-4 w-4 rounded-full" style="background: {{ $t['brand'][$i] }}"></span>@endforeach<span class="h-4 w-4 rounded-full" style="background: {{ $t['accent'][3] }}"></span></div>
@@ -37,6 +37,7 @@
                                 <form method="POST" action="{{ route('admin.appearance.theme') }}">@csrf<input type="hidden" name="theme" value="{{ $key }}"><button class="btn-primary btn-sm">Use this theme</button></form>
                             @endif
                             <a href="{{ route('home', ['theme' => $key]) }}" target="_blank" rel="noopener" class="btn-secondary btn-sm"><x-icon name="eye" class="h-4 w-4" />Preview</a>
+                            <a href="{{ route('admin.appearance.theme.edit', $key) }}" class="btn-ghost btn-sm"><x-icon name="sliders-horizontal" class="h-4 w-4" />Customise</a>
                         </div>
                     </div>
                 </li>
