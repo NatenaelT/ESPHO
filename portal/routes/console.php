@@ -23,3 +23,4 @@ Schedule::command('queue:prune-failed --hours=720')->daily();
 Schedule::command('auth:clear-resets')->daily();
 Schedule::command('society:backup')->dailyAt('02:30')->timezone('Africa/Addis_Ababa')->withoutOverlapping();
 Schedule::call(fn () => Cache::forever('scheduler:last_run', now()->toIso8601String()))->name('scheduler-heartbeat')->everyMinute();
+Schedule::command('site:optimize')->dailyAt('03:30')->timezone('Africa/Addis_Ababa')->withoutOverlapping(30);

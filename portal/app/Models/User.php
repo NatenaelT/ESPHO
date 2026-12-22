@@ -23,6 +23,7 @@ class User extends Authenticatable implements MustVerifyEmail
     protected function casts(): array
     {
         return [
+            'dashboard_prefs' => 'array',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'mfa_secret' => 'encrypted',

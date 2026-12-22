@@ -10,7 +10,7 @@
             <x-field name="organization" label="Organization" :value="$person->organization" />
             <x-field name="sort_order" type="number" label="Order" :value="$person->sort_order" />
         </div>
-        <x-field name="bio" type="textarea" rows="8" label="Biography" :value="$person->bio" />
+        <x-rich-editor name="bio" rows="8" label="Biography" :value="$person->bio" />
         <x-checkbox name="is_visible" label="Show on the website" :checked="$person->is_visible" />
         <div class="flex gap-3"><button class="btn-primary">Save</button><a href="{{ route('admin.people.index', ['group' => $person->group]) }}" class="btn-secondary">Cancel</a></div>
     </form>

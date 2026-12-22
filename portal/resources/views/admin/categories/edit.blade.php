@@ -6,8 +6,8 @@
             <div class="grid gap-4 sm:grid-cols-2"><x-field name="name" label="Name" :value="$category->name" required /><x-field name="slug" label="Slug" :value="$category->slug" required /></div>
             <x-select name="member_type" label="Who it's for" :options="collect(config('society.member_types'))->map(fn ($t) => $t['label'])->all()" :value="$category->member_type" />
             <x-field name="description" type="textarea" label="Short description" :value="$category->description" rows="2" />
-            <x-field name="eligibility" type="textarea" label="Eligibility (Markdown)" :value="$category->eligibility" />
-            <x-field name="benefits" type="textarea" label="Benefits (Markdown)" :value="$category->benefits" />
+            <x-rich-editor name="eligibility" label="Eligibility" rows="6" :value="$category->eligibility" />
+            <x-rich-editor name="benefits" label="Benefits" rows="6" :value="$category->benefits" />
             <x-field name="sort_order" type="number" label="Sort order" :value="$category->sort_order" />
             <x-checkbox name="requires_documents" label="Requires supporting documents" :checked="$category->requires_documents" />
             <x-checkbox name="voting_rights" label="Members in this category can vote and stand for office" :checked="$category->voting_rights" />
@@ -43,4 +43,5 @@
             @endcan
         </div>
     </div>
+    <form method="POST" action="{{ route('admin.categories.destroy', $category) }}" class="mt-6" data-confirm="Delete the level “{{ $category->name }}”? This only works while nobody uses it.">@csrf @method('DELETE')<button class="btn-ghost text-rose-700"><x-icon name="trash-2" class="h-4 w-4" />Delete this level</button></form>
 </x-layouts.admin>

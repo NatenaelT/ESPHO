@@ -9,11 +9,11 @@
         @foreach ($users as $u)
             <form method="POST" action="{{ route('admin.users.roles', $u) }}" class="card grid gap-4 p-4 lg:grid-cols-[260px_1fr_160px_auto] lg:items-center">
                 @csrf @method('PUT')
-                <div><p class="font-medium">{{ $u->name }}</p><p class="text-xs text-slate-500">{{ $u->email }} · MFA {{ $u->hasMfa() ? 'on' : 'off' }}</p></div>
+                <div><a href="{{ route('admin.users.show', $u) }}" class="font-medium hover:text-brand-700">{{ $u->name }}</a><p class="text-xs text-slate-500">{{ $u->email }}@if (config('society.mfa_required') || $u->hasMfa()) · MFA {{ $u->hasMfa() ? 'on' : 'off' }}@endif</p></div>
                 <fieldset class="flex flex-wrap gap-x-4 gap-y-1 text-sm"><legend class="sr-only">Roles</legend>
                     @foreach ($roles as $r)<label class="flex items-center gap-1.5"><input type="checkbox" name="roles[]" value="{{ $r->id }}" @checked($u->roles->contains($r)) class="h-4 w-4"> {{ $r->name }}</label>@endforeach</fieldset>
                 <select name="account_state" class="input" aria-label="Account state">@foreach (['active', 'suspended', 'closed'] as $s)<option value="{{ $s }}" @selected($u->account_state === $s)>{{ ucfirst($s) }}</option>@endforeach</select>
-                <button class="btn-secondary btn-sm">Save</button>
+                <span class="flex gap-1"><button class="btn-secondary btn-sm">Save</button><a href="{{ route('admin.users.show', $u) }}" class="btn-ghost btn-sm">View</a></span>
             </form>
         @endforeach
     </div>

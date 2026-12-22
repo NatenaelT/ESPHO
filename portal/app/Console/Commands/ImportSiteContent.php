@@ -2,7 +2,9 @@
 
 namespace App\Console\Commands;
 
+use Database\Seeders\HelpSeeder;
 use Database\Seeders\SiteContentSeeder;
+use Database\Seeders\TemplateSeeder;
 use Illuminate\Console\Command;
 
 class ImportSiteContent extends Command
@@ -14,7 +16,8 @@ class ImportSiteContent extends Command
     public function handle(): int
     {
         $this->call('db:seed', ['--class' => SiteContentSeeder::class, '--force' => true]);
-        $this->call('db:seed', ['--class' => \Database\Seeders\TemplateSeeder::class, '--force' => true]);
+        $this->call('db:seed', ['--class' => TemplateSeeder::class, '--force' => true]);
+        $this->call('db:seed', ['--class' => HelpSeeder::class, '--force' => true]);
         $this->info('espho.org content imported.');
 
         return self::SUCCESS;

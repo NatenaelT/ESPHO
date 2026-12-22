@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\SessionTracker;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
@@ -50,6 +51,7 @@ class AuthController extends Controller
         event(new Registered($user));
         Auth::login($user);
         $request->session()->regenerate();
+        SessionTracker::start($user, $request, alert: false);
 
         return redirect()->route('verification.notice');
     }
@@ -65,6 +67,7 @@ class AuthController extends Controller
         $credentials['email'] = User::normalizeEmail($credentials['email']);
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+            SessionTracker::failed($credentials['email'], $request);
             throw ValidationException::withMessages(['email' => 'These credentials do not match our records.']);
         }
 
@@ -76,6 +79,7 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
         $user->forceFill(['last_login_at' => now()])->save();
+        SessionTracker::start($user, $request);
 
         if ($user->requiresMfa()) {
             return $user->hasMfa() ? redirect()->route('mfa.challenge') : redirect()->route('mfa.setup');
@@ -86,6 +90,9 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        if ($s = SessionTracker::current($request)) {
+            SessionTracker::end($s, 'logout');
+        }
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
@@ -150,6 +157,7 @@ class AuthController extends Controller
             ['email' => User::normalizeEmail($request->email)] + $request->only('password', 'password_confirmation', 'token'),
             function (User $user, string $password) {
                 $user->forceFill(['password' => Hash::make($password), 'remember_token' => Str::random(60)])->save();
+                SessionTracker::endAllFor($user);
                 AuditLogger::record('user.password_reset', $user, [], $user->id);
                 event(new PasswordReset($user));
             }

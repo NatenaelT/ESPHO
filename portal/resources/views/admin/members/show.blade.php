@@ -1,5 +1,24 @@
 <x-layouts.admin :title="$member->profile?->full_name ?? $member->name">
     @php($m = $member->membership)
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <a href="{{ route('admin.members.index') }}" class="link inline-flex items-center gap-1 text-sm"><x-icon name="chevron-left" class="h-4 w-4" />All members</a>
+        <div class="flex flex-wrap gap-2">
+            @can('members.manage')<a href="{{ route('admin.members.edit', $member) }}" class="btn-secondary btn-sm"><x-icon name="square-pen" class="h-4 w-4" />Edit details</a>@endcan
+            @can('security.sessions')<form method="POST" action="{{ route('admin.security.users.end-all', $member) }}" data-confirm="Sign {{ $member->name }} out on every device?">@csrf<button class="btn-secondary btn-sm"><x-icon name="log-out" class="h-4 w-4" />Sign out everywhere</button></form>@endcan
+            @can('members.delete')
+                <div x-data="{ open: false }" class="relative">
+                    <button type="button" class="btn-ghost btn-sm text-rose-700" @click="open = !open" data-no-loading><x-icon name="trash-2" class="h-4 w-4" />Delete</button>
+                    <form x-show="open" x-cloak @click.outside="open = false" method="POST" action="{{ route('admin.members.destroy', $member) }}" class="absolute right-0 z-20 mt-2 w-80 space-y-3 rounded-xl border border-slate-200 bg-white p-4 text-sm shadow-xl">
+                        @csrf @method('DELETE')
+                        <p class="text-slate-700">{{ $member->invoices->isNotEmpty() ? 'This member has invoices, so the account is closed and personal details removed. Financial records are kept.' : 'This permanently deletes the account, profile and applications.' }}</p>
+                        <label class="block">Type <strong>DELETE</strong> to confirm<input name="confirm" class="input mt-1" autocomplete="off" required></label>
+                        <button class="btn-danger btn-sm w-full">Delete member</button>
+                    </form>
+                </div>
+            @endcan
+        </div>
+    </div>
+    @if ($errors->has('confirm') || $errors->has('delete'))<p class="mb-4 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800">{{ $errors->first('confirm') ?: $errors->first('delete') }}</p>@endif
     <div class="grid gap-6 xl:grid-cols-3">
         <div class="space-y-6 xl:col-span-2">
             <section class="card p-6">

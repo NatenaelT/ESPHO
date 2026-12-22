@@ -1,0 +1,1 @@
+@if ($p->logo)<img src="{{ $p->logo->url() }}" alt="{{ $p->name }}" class="h-14 w-auto max-w-[150px] object-contain" loading="lazy" decoding="async">@else<span class="text-center text-sm font-semibold text-slate-700">{{ $p->name }}</span>@endif

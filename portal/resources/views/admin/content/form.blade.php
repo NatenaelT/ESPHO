@@ -10,7 +10,7 @@
                 <x-field name="title" label="Title" :value="$item->title" required />
                 @if (in_array($type, ['pages', 'posts']))<x-field name="excerpt" type="textarea" label="Excerpt / introduction" rows="2" :value="$item->excerpt" />@endif
                 @if (in_array($type, ['events', 'resources']))<x-field name="summary" type="textarea" label="Summary" rows="2" :value="$item->summary" />@endif
-                <x-field name="body" type="textarea" label="Content (Markdown)" rows="16" :value="$item->body" help="Use ## for headings, - for lists, **bold**, [link](https://…). HTML is not allowed. Do not include patient-identifying information." class="font-mono" />
+                <x-rich-editor name="body" label="Content" rows="16" :value="$item->body" help="Use the toolbar for headings, colour, fonts, bold, bullets and numbering. Switch to Preview to check it. Do not include patient-identifying information." />
             </section>
 
             @if ($type === 'pages')
@@ -19,7 +19,7 @@
                     <template x-for="(b, i) in blocks" :key="i">
                         <div class="space-y-2 rounded-lg border border-slate-200 p-4">
                             <input class="input" :name="`sections[${i}][heading]`" x-model="b.heading" placeholder="Section heading" aria-label="Section heading">
-                            <textarea class="input font-mono" rows="4" :name="`sections[${i}][body]`" x-model="b.body" placeholder="Section content (Markdown)" aria-label="Section content"></textarea>
+                            <textarea class="input" rows="5" :name="`sections[${i}][body]`" x-model="b.body" placeholder="Section content. Markdown works: ## heading, - bullet, 1. numbered, **bold**" aria-label="Section content"></textarea>
                             <button type="button" class="btn-ghost btn-sm text-rose-700" @click="blocks.splice(i, 1)" data-no-loading>Remove</button>
                         </div>
                     </template>
@@ -32,8 +32,14 @@
                     <x-field name="starts_at" type="datetime-local" label="Starts (EAT)" :value="$dt($item->starts_at)" required />
                     <x-field name="ends_at" type="datetime-local" label="Ends (EAT)" :value="$dt($item->ends_at)" />
                     <x-field name="location" label="Location" :value="$item->location" />
-                    <x-field name="registration_url" type="url" label="Registration link" :value="$item->registration_url" />
                     <x-checkbox name="is_online" label="Online event" :checked="$item->is_online" />
+                    <div class="sm:col-span-2 grid gap-4 rounded-xl bg-slate-50 p-4 sm:grid-cols-2" x-data="{ mode: {{ Js::from(old('registration_mode', $item->registration_mode ?? 'external')) }} }">
+                        <div class="sm:col-span-2"><x-select name="registration_mode" label="Registration" :options="\App\Models\Event::REGISTRATION_MODES" :value="$item->registration_mode ?? 'external'" x-model="mode" /></div>
+                        <div x-show="mode === 'external'" class="sm:col-span-2"><x-field name="registration_url" type="url" label="Registration link" :value="$item->registration_url" /></div>
+                        <div x-show="mode === 'internal'" x-cloak><x-field name="capacity" type="number" label="Places (leave blank for no limit)" :value="$item->capacity" min="1" /></div>
+                        <div x-show="mode === 'internal'" x-cloak><x-field name="registration_closes_at" type="datetime-local" label="Registration closes (EAT)" :value="$dt($item->registration_closes_at)" /></div>
+                        @if ($item->exists && ($item->registration_mode ?? '') === 'internal')<p class="text-sm sm:col-span-2"><a class="link" href="{{ route('admin.registrations.index', ['event' => $item->id]) }}">{{ $item->registrations()->count() }} registrations, view and manage them</a></p>@endif
+                    </div>
                 </section>
             @endif
 

@@ -1,10 +1,10 @@
 /* ESPHO service worker: fast repeat visits and offline reading on weak networks.
    Private pages (account, admin, payments) are never stored. */
-const VERSION = 'espho-v1';
+const VERSION = 'espho-v2';
 const PAGES = VERSION + '-pages';
 const ASSETS = VERSION + '-assets';
 const OFFLINE = '/offline';
-const PRIVATE = /^\/(account|admin|payments|security|login|register|logout|forgot-password|reset-password|email|webhooks|locale)(\/|$)/;
+const PRIVATE = /^\/(account|admin|payments|security|login|register|logout|forgot-password|reset-password|email|webhooks|locale|help\/contact-support|help\/tickets)(\/|$)/;
 
 self.addEventListener('install', (e) => {
     e.waitUntil(caches.open(PAGES).then((c) => c.addAll([OFFLINE, '/'])).then(() => self.skipWaiting()));

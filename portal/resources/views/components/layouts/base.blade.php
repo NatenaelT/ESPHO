@@ -4,6 +4,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
 <head>
     <meta charset="utf-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{{ $title ? $title.' · '.$siteName : config('society.name') }}</title>
     <meta name="description" content="{{ $description ?? config('society.tagline') }}">
@@ -21,7 +22,7 @@
         <script async src="https://www.googletagmanager.com/gtag/js?id={{ $ga }}"></script>
         <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ $ga }}',{anonymize_ip:true});</script>
     @endif
-    <meta name="theme-color" content="#151e4a">
+    <meta name="theme-color" content="{{ \App\Support\Appearance::themeColor() }}">
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -30,6 +31,7 @@
     <meta name="apple-mobile-web-app-title" content="{{ config('society.short_name') }}">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>{!! \App\Support\Appearance::css() !!}</style>
     @livewireStyles
 </head>
 <body {{ $attributes->merge(['class' => 'min-h-full flex flex-col']) }}>

@@ -2,13 +2,17 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Console\Commands\SendContentAlerts;
 use App\Http\Controllers\Controller;
 use App\Models\Contribution;
+use App\Notifications\ContentAlert;
 use App\Services\AuditLogger;
 use App\Services\Notifier;
 use App\Services\PrivateFiles;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /** Reviewers publish members' knowledge-hub submissions, ask for changes, or decline them. */
@@ -70,10 +74,19 @@ class ContributionController extends Controller
     /** Tell other members about a newly published contribution, by their knowledge-hub preferences. */
     private function announce(Contribution $c): void
     {
-        $recipients = \App\Console\Commands\SendContentAlerts::recipients($c->visibility === 'members')->where('id', '!=', $c->user_id);
-        \Illuminate\Support\Facades\Notification::send($recipients, new \App\Notifications\ContentAlert(
-            'knowledge', $c->title, \Illuminate\Support\Str::limit(($c->authors ? $c->authors.'. ' : '').strip_tags((string) $c->abstract), 280),
+        $recipients = SendContentAlerts::recipients($c->visibility === 'members')->where('id', '!=', $c->user_id);
+        Notification::send($recipients, new ContentAlert(
+            'knowledge', $c->title, Str::limit(($c->authors ? $c->authors.'. ' : '').strip_tags((string) $c->abstract), 280),
             route('knowledge.show', $c->slug), 'New member '.strtolower($c->typeLabel()),
         ));
+    }
+
+    public function destroy(Contribution $contribution)
+    {
+        PrivateFiles::delete($contribution->file_key);
+        AuditLogger::record('contribution.deleted', $contribution, ['title' => $contribution->title]);
+        $contribution->delete();
+
+        return redirect()->route('admin.contributions.index')->with('success', 'Submission deleted.');
     }
 }

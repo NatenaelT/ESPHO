@@ -21,18 +21,7 @@
             @if ($partners->isEmpty())
                 <x-empty class="mt-4" title="No partners listed yet">Approved partners will be listed here.</x-empty>
             @else
-                <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                    @foreach ($partners as $p)
-                        <div class="card flex gap-4 p-5">
-                            @if ($p->logo)<img src="{{ $p->logo->url() }}" alt="" class="h-14 w-14 flex-none rounded object-contain" loading="lazy">@endif
-                            <div>
-                                <h3 class="font-semibold text-slate-900">{{ $p->name }}</h3>
-                                @if ($p->description)<p class="mt-1 text-sm text-slate-600">{{ $p->description }}</p>@endif
-                                @if ($p->website)<a href="{{ $p->website }}" class="link mt-2 inline-block text-sm" rel="noopener" target="_blank">Website<span class="sr-only"> (opens in new tab)</span></a>@endif
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
+                @include('public.partials.partner-slider', ['partners' => $partners, 'detailed' => true])
             @endif
         @endisset
     </div>

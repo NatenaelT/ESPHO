@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Media;
 use App\Services\AuditLogger;
+use App\Support\ImageShrinker;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -38,9 +40,25 @@ class MediaController extends Controller
     }
 
     /** Store one picture (shrunk, EXIF removed) in the public media library. */
-    public static function storeImage(\Illuminate\Http\UploadedFile $file, ?string $alt, ?int $userId): Media
+    public function update(Request $request, Media $media)
     {
-        \App\Support\ImageShrinker::shrink($file);
+        $media->update($request->validate(['alt_text' => ['nullable', 'string', 'max:190']]));
+
+        return back()->with('success', 'Description saved.');
+    }
+
+    /** Picture dropped into the rich text editor: stored in the media library, URL returned as JSON. */
+    public function inline(Request $request)
+    {
+        $data = $request->validate(['file' => ['required', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:15360']]);
+        $media = self::storeImage($data['file'], pathinfo($data['file']->getClientOriginalName(), PATHINFO_FILENAME), $request->user()->id);
+
+        return response()->json(['url' => $media->url(), 'alt' => $media->alt_text]);
+    }
+
+    public static function storeImage(UploadedFile $file, ?string $alt, ?int $userId): Media
+    {
+        ImageShrinker::shrink($file);
         $path = $file->storeAs('media/'.now()->format('Y/m'), Str::uuid().'.'.$file->extension(), 'public');
         $name = Str::limit($file->getClientOriginalName(), 180, '');
         $media = Media::create([
