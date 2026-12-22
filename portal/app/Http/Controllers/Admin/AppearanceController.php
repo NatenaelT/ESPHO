@@ -18,7 +18,57 @@ class AppearanceController extends Controller
             'themes' => Appearance::themes(),
             'current' => (string) Setting::get('appearance.theme', config('themes.default')),
             'sections' => Appearance::sections(),
+            'overrides' => Appearance::overrides(),
         ]);
+    }
+
+    /** The colour, font and corner editor for one theme. */
+    public function editTheme(string $theme)
+    {
+        abort_unless(isset(config('themes.themes')[$theme]), 404);
+
+        return view('admin.appearance.theme', [
+            'key' => $theme,
+            'base' => config('themes.themes')[$theme],
+            'live' => Appearance::themes()[$theme],
+            'override' => Appearance::override($theme),
+        ]);
+    }
+
+    public function saveTheme(Request $request, string $theme)
+    {
+        abort_unless(isset(config('themes.themes')[$theme]), 404);
+        $hex = ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'];
+        $data = $request->validate([
+            'brand_hex' => $hex,
+            'accent_hex' => $hex,
+            'page_bg' => $hex,
+            'font' => ['nullable', Rule::in(array_keys(config('themes.fonts')))],
+            'heading_font' => ['nullable', Rule::in(array_keys(config('themes.fonts')))],
+            'radius' => ['nullable', Rule::in(array_keys(config('themes.radius')))],
+        ]);
+        $clean = array_filter($data, fn ($v) => $v !== null && $v !== '');
+
+        $all = Appearance::overrides();
+        if ($clean) {
+            $all[$theme] = $clean;
+        } else {
+            unset($all[$theme]);
+        }
+        Setting::put('appearance.theme_overrides', $all, $request->user()->id);
+        AuditLogger::record('appearance.theme_customised', null, ['theme' => $theme, 'fields' => array_keys($clean)]);
+
+        return redirect()->route('admin.appearance')->with('success', 'Theme “'.config('themes.themes')[$theme]['name'].'” updated.');
+    }
+
+    public function resetTheme(Request $request, string $theme)
+    {
+        $all = Appearance::overrides();
+        unset($all[$theme]);
+        Setting::put('appearance.theme_overrides', $all, $request->user()->id);
+        AuditLogger::record('appearance.theme_reset', null, ['theme' => $theme]);
+
+        return redirect()->route('admin.appearance')->with('success', 'Theme reset to its original design.');
     }
 
     public function theme(Request $request)

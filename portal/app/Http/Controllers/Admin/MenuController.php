@@ -168,6 +168,16 @@ class MenuController extends Controller
         return back();
     }
 
+    /** Quick show/hide from the list, without opening the edit form. */
+    public function toggle(MenuItem $item)
+    {
+        $item->update(['is_visible' => ! $item->is_visible]);
+        Navigation::forget();
+        AuditLogger::record('menu.item_visibility', $item, ['is_visible' => $item->is_visible]);
+
+        return back()->with('success', $item->is_visible ? '“'.$item->label.'” is now shown.' : '“'.$item->label.'” is now hidden.');
+    }
+
     public function destroy(MenuItem $item)
     {
         $menu = $item->menu;

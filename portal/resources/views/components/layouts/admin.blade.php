@@ -58,15 +58,15 @@
                     @php($visible = collect($items)->filter(fn ($i) => Gate::allows($i[3])))
                     @if ($visible->isNotEmpty())
                         @php($groupActive = $visible->contains(fn ($i) => request()->routeIs($i[2]) && (! $i[4] || request()->route('type') === $i[4])))
-                        <div x-data="{ o: {{ $groupActive || $group === 'Overview' ? 'true' : 'false' }} }" class="mt-3">
+                        <div x-data="{ o: {{ $groupActive || $group === 'Overview' ? 'true' : 'false' }} }" class="mt-6 first:mt-2">
                             <button type="button" @click="o = !o" :aria-expanded="o.toString()" data-no-loading class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold tracking-wider text-brand-300 uppercase hover:text-white">
                                 <x-icon :name="$gicon" class="h-4 w-4" />{{ $group }}<span class="ml-auto transition" :class="o && 'rotate-180'"><x-icon name="chevron-down" class="h-3.5 w-3.5" /></span>
                             </button>
-                            <ul x-show="o" x-cloak class="mt-0.5 space-y-0.5">
+                            <ul x-show="o" x-cloak class="mt-1.5 space-y-1">
                                 @foreach ($visible as $i)
                                     @php($url = is_array($i[1]) ? route($i[1][0], $i[1][1]) : route($i[1]))
                                     @php($active = request()->routeIs($i[2]) && (! $i[4] || request()->route('type') === $i[4]))
-                                    <li><a href="{{ $url }}" @if($active) aria-current="page" @endif class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm {{ $active ? 'bg-brand-800 font-semibold text-white' : 'hover:bg-brand-900 hover:text-white' }}"><x-icon :name="$i[5]" class="h-4 w-4 opacity-80" />{{ $i[0] }}</a></li>
+                                    <li><a href="{{ $url }}" @if($active) aria-current="page" @endif class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm {{ $active ? 'bg-brand-800 font-semibold text-white' : 'hover:bg-brand-900 hover:text-white' }}"><x-icon :name="$i[5]" class="h-4 w-4 opacity-80" />{{ $i[0] }}</a></li>
                                 @endforeach
                             </ul>
                         </div>

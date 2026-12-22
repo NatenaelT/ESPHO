@@ -185,6 +185,9 @@ Route::middleware(['auth', 'verified', 'can:admin.access', 'mfa'])->prefix('admi
         Route::get('/categories/{category}', 'edit')->name('categories.edit');
         Route::put('/categories/{category}', 'update')->name('categories.update');
         Route::post('/categories/{category}/fees', 'storeFee')->name('categories.fees.store')->middleware('can:fees.manage');
+        Route::get('/categories/{category}/fees/{editFee}/edit', 'edit')->name('categories.fees.edit')->middleware('can:fees.manage');
+        Route::put('/categories/{category}/fees/{fee}', 'updateFee')->name('categories.fees.update')->middleware('can:fees.manage');
+        Route::delete('/categories/{category}/fees/{fee}', 'destroyFee')->name('categories.fees.destroy')->middleware('can:fees.manage');
         Route::delete('/categories/{category}', 'destroy')->name('categories.destroy');
     });
 
@@ -254,6 +257,9 @@ Route::middleware(['auth', 'verified', 'can:admin.access', 'mfa'])->prefix('admi
     Route::middleware('can:site.design')->group(function () {
         Route::get('/appearance', [Admin\AppearanceController::class, 'index'])->name('appearance');
         Route::post('/appearance/theme', [Admin\AppearanceController::class, 'theme'])->name('appearance.theme');
+        Route::get('/appearance/themes/{theme}/edit', [Admin\AppearanceController::class, 'editTheme'])->name('appearance.theme.edit');
+        Route::put('/appearance/themes/{theme}', [Admin\AppearanceController::class, 'saveTheme'])->name('appearance.theme.save');
+        Route::delete('/appearance/themes/{theme}', [Admin\AppearanceController::class, 'resetTheme'])->name('appearance.theme.reset');
         Route::post('/appearance/sections', [Admin\AppearanceController::class, 'sections'])->name('appearance.sections');
         Route::post('/appearance/reset', [Admin\AppearanceController::class, 'reset'])->name('appearance.reset');
         Route::get('/menus', [Admin\MenuController::class, 'index'])->name('menus.index');
@@ -264,6 +270,7 @@ Route::middleware(['auth', 'verified', 'can:admin.access', 'mfa'])->prefix('admi
         Route::get('/menus/{item}/edit', [Admin\MenuController::class, 'edit'])->name('menus.edit');
         Route::put('/menus/{item}', [Admin\MenuController::class, 'update'])->name('menus.update');
         Route::post('/menus/{item}/move', [Admin\MenuController::class, 'move'])->name('menus.move');
+        Route::post('/menus/{item}/toggle', [Admin\MenuController::class, 'toggle'])->name('menus.toggle');
         Route::delete('/menus/{item}', [Admin\MenuController::class, 'destroy'])->name('menus.destroy');
     });
     Route::middleware('can:events.registrations')->controller(Admin\EventRegistrationController::class)->group(function () {

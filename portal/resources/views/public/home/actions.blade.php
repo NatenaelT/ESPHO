@@ -1,6 +1,5 @@
 @php($actions = [
     ['Join ESPHO', 'user-plus', auth()->check() ? route('member.application.edit') : route('register'), 'bg-leaf-100 text-leaf-700'],
-    ['Pay dues', 'credit-card', auth()->check() ? route('member.invoices.index') : route('login'), 'bg-amber-100 text-amber-700'],
     ['Share research', 'file-up', auth()->check() ? route('member.contributions.create') : route('login'), 'bg-violet-100 text-violet-700'],
     ['Guidelines', 'clipboard-check', route('resources.index'), 'bg-sky-100 text-sky-700'],
     ['Events', 'calendar-days', route('events.index'), 'bg-rose-100 text-rose-700'],
@@ -16,7 +15,7 @@
     </section>
 @else
     <section class="container-page relative z-10 mt-6 sm:-mt-6">
-        <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             @foreach ($actions as [$label, $ic, $url, $tone])
                 <li><a href="{{ $url }}" class="card flex h-full items-center gap-3 p-3 transition hover:-translate-y-0.5 hover:shadow-md sm:p-4">
                     <span class="flex h-10 w-10 flex-none items-center justify-center rounded-xl {{ $tone }}"><x-icon :name="$ic" /></span>

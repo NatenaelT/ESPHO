@@ -53,6 +53,24 @@ $t = fn (string $name, string $desc, string $brand, string $accent, string $body
 
 return [
     'default' => 'classic',
+
+    // Exposed so the theme customiser can offer fonts and corner styles by name,
+    // and so inline CSS only ever contains these known-safe stacks and values.
+    'fonts' => $fonts,
+    'radius' => $radius,
+    'font_labels' => [
+        'system' => 'System (default, fast)',
+        'humanist' => 'Humanist (friendly)',
+        'serif' => 'Serif (classic, formal)',
+        'rounded' => 'Rounded (soft, welcoming)',
+        'geometric' => 'Geometric (modern, clean)',
+    ],
+    'radius_labels' => [
+        'sharp' => 'Sharp (small corners)',
+        'standard' => 'Standard',
+        'soft' => 'Soft (very rounded)',
+    ],
+
     'themes' => [
         'classic' => $t('ESPHO Classic', 'The society\'s own blue and leaf green. Clear and trusted.', 'blue', 'leaf', 'system', 'system', 'standard', '#f8fafc', 'Trusted'),
         'clinical' => $t('Clinical Clean', 'Bright sky blue with fresh green, like a modern teaching hospital.', 'sky', 'emerald', 'humanist', 'humanist', 'standard', '#f7fbfe', 'Calm'),
