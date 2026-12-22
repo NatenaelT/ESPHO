@@ -155,7 +155,10 @@ class OptimizeSite extends Command
         });
 
         $this->step('Speed caches rebuilt', function () {
-            if ($this->option('no-cache-rebuild') || ! app()->isProduction()) {
+            if ($this->option('no-cache-rebuild')) {
+                return 'skipped (--no-cache-rebuild)';
+            }
+            if (! app()->isProduction()) {
                 return 'skipped (not production)';
             }
             foreach (['config:cache', 'route:cache', 'view:cache', 'event:cache'] as $c) {
